@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# 运行期缓存与日志
+*.log
+logs/
+.cache/
+tools/.npm-cache/
+tools/.jsdom-test/
+tools/.edge-profile*/
+node_modules/
+
+# 课程提交打包产物（由源码与交付物重新生成，避免在仓库内重复版本化）
+submission/
+submission.zip
+
+# 浏览器/测试临时产物
+artifacts/browser-*/
+artifacts/*.tmp
+screenshots/tmp-*.png
+
+# 数据核验运行日志属于真实人工核验审计记录：
+# 请勿删除或伪造；本仓库不自动忽略它，便于课程提交时展示核验链。

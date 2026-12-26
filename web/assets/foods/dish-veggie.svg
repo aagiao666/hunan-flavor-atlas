@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf1df"/>
+      <stop offset="0.55" stop-color="#f3dfc2"/>
+      <stop offset="1" stop-color="#e6c8a0"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#ead8bf"/>
+    </linearGradient>
+    <linearGradient id="soup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9a24d"/>
+      <stop offset="1" stop-color="#b6542c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#fff6e3" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#f2d7b0" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#5a3a1e" flood-opacity="0.22"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#5a3a1e" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="650" cy="80" r="180" fill="#e7c594" opacity="0.28"/>
+  <circle cx="90" cy="430" r="140" fill="#d9b384" opacity="0.18"/>
+  <path d="M0 438 Q200 392 400 438 T800 424 L800 500 L0 500Z" fill="#cfa574" opacity="0.22"/>
+  <path d="M24 26 H776 V474 H24 Z" fill="none" stroke="#b9996e" stroke-opacity="0.34" stroke-width="1.2"/>
+  <path d="M24 46 H46 V24 M754 24 H776 V46 M24 454 H46 V476 M754 476 H776 V454" fill="none" stroke="#a63d2f" stroke-opacity="0.36" stroke-width="1.5"/>
+
+  
+  <g transform="translate(48,40)">
+    <rect width="64" height="64" rx="12" fill="#a63d2f"/>
+    <text x="32" y="46" text-anchor="middle" font-family="STSong, Songti SC, SimSun, serif" font-size="38" fill="#fff3df">湘</text>
+  </g>
+  <text x="128" y="66" font-family="STSong, Songti SC, SimSun, serif" font-size="23" letter-spacing="4" fill="#594231">湘味寻踪</text>
+  <text x="129" y="88" font-family="Georgia, serif" font-size="10" letter-spacing="3" fill="#9a8063">HUNAN FLAVOR ATLAS</text>
+  <text x="752" y="86" text-anchor="end" font-family="STSong, Songti SC, SimSun, serif" font-size="14" letter-spacing="2" fill="#8c6b4c">时令山野菜</text>
+
+  
+  <g filter="url(#shadow)">
+    <ellipse cx="400" cy="316" rx="250" ry="128" fill="url(#plate)"/>
+    <ellipse cx="400" cy="312" rx="216" ry="100" fill="#fbf1df"/>
+    <ellipse cx="400" cy="308" rx="192" ry="82" fill="#f7ead4" stroke="#dcbf95" stroke-width="1.2"/>
+  </g>
+
+  <path d="M340 178 C318 142 364 116 342 74" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linecap="round" opacity="0.55"/><path d="M460 178 C438 142 484 116 462 74" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+  <g filter="url(#soft)">
+    <g fill="#5b8f47">
+      <path d="M252 310 Q260 226 336 250 Q382 266 356 336 Q308 386 252 310 Z"/>
+      <path d="M316 286 Q328 204 414 220 Q474 238 444 312 Q376 356 316 286 Z"/>
+    </g>
+    <g fill="#76a85a">
+      <path d="M256 306 Q290 248 342 270 Q356 312 318 336 Q278 350 256 306 Z"/>
+      <path d="M328 276 Q360 220 420 240 Q444 284 410 312 Q360 334 328 276 Z"/>
+    </g>
+    <g fill="none" stroke="#d7e8bf" stroke-width="4" opacity="0.8">
+      <path d="M280 306 Q312 286 352 306"/><path d="M360 278 Q392 258 430 274"/>
+    </g>
+    <g fill="#f3e3c2">
+      <path d="M458 300 Q484 264 514 296 Q514 340 484 350 Q452 338 458 300 Z"/>
+      <path d="M398 322 Q424 286 454 322 Q454 362 424 370 Q394 356 398 322 Z"/>
+    </g>
+    <g fill="#bf8a4f">
+      <path d="M462 308 Q480 286 502 306 Q502 332 482 344 Q456 330 462 308 Z" opacity="0.65"/>
+      <path d="M402 330 Q422 304 444 328 Q446 350 424 360 Q402 348 402 330 Z" opacity="0.6"/>
+    </g>
+    <g fill="#e6a93e">
+      <ellipse cx="278" cy="330" rx="18" ry="9" transform="rotate(26 278 330)"/>
+      <ellipse cx="380" cy="344" rx="18" ry="8" transform="rotate(-14 380 344)"/>
+      <ellipse cx="444" cy="290" rx="16" ry="8" transform="rotate(30 444 290)"/>
+    </g>
+    <g fill="#c74a33">
+      <ellipse cx="330" cy="342" rx="16" ry="7" transform="rotate(22 330 342)"/>
+      <ellipse cx="500" cy="328" rx="14" ry="6" transform="rotate(-20 500 328)"/>
+    </g>
+    <g fill="#fff5df">
+      <circle cx="300" cy="310" r="4"/><circle cx="396" cy="294" r="4"/><circle cx="478" cy="314" r="3.5"/><circle cx="424" cy="340" r="3.5"/>
+    </g>
+  </g>
+  <text x="400" y="478" text-anchor="middle" font-family="STSong, Songti SC, SimSun, serif" font-size="17" fill="#6b5039" letter-spacing="2">山野清鲜 · 一碗春天</text>
+</svg>

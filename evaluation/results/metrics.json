@@ -1,0 +1,5181 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-26T04:33:39.195831+00:00",
+  "project": "湘味寻踪 · 湖南家乡美食地图",
+  "environment": {
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.6"
+  },
+  "dataset": {
+    "foods": 100,
+    "cities": 14,
+    "categories": 17,
+    "human_verified": 0
+  },
+  "embedder": {
+    "name": "bge-small-zh-v1.5",
+    "label": "BAAI/bge-small-zh-v1.5（本地 ONNX int8）",
+    "dim": 512,
+    "backend": "bge"
+  },
+  "llm": {
+    "used_in_this_run": false,
+    "live_model_outputs_audited": 0,
+    "note": "本脚本只做离线排序对比与规则审计样例检验；不调用 LLM，不把规则压力测试冒充真实模型输出。真实 LLM 生成需在 Ollama 可用时通过 app 的 /api/intro 与 /api/evaluation/llm_audit 另行运行。"
+  },
+  "test_set": {
+    "path": "evaluation/eval_cases.json",
+    "cases": 16,
+    "top_k": 5,
+    "strict_filters": true,
+    "city_scope": "E01–E05、E07–E16 按市州；E06 为湖南全省",
+    "relevance_scale": "0=不相关；1=可接受；2=较贴合；3=高度贴合",
+    "labeling": "课程小组自标注（依据数据集事实、公开饮食常识与本地/真实/不网红的价值取向）；非正式用户实验，非平台销量真值；标签与查询在评估中固定，测试后不改。",
+    "limitations": [
+      "候选池较小（多数严格查询只有 1–5 家），NDCG 区分度有限；",
+      "相关性是价值取向下的编辑判断，不覆盖 100 家门店全体绝对优劣；",
+      "未做真实用户盲测、未采样大众点评/美团实时评分，不能声称市场效果。"
+    ]
+  },
+  "broad_test_set": {
+    "path": "evaluation/ranking_cases.json",
+    "cases": 8,
+    "top_k": 5,
+    "strict_filters": true,
+    "description": "宽候选口味排序压力测试：查询只给城市与口味/价值取向（不含品类、场景、预算），候选池为该城市全部（或“不要网红”过滤后的）记录，用于暴露语义与口味权重差异。",
+    "city_scope": "长沙 3 例、常德/衡阳/湘西州/郴州/湘潭各 1 例",
+    "labeling": "课程小组自标注（0–3 级），依据查询意图、数据集事实与“本地/真实/不网红/不油腻”的价值取向；未标注的同城记录按 0 计。标签在首轮对比前写定，不按方法结果回调。",
+    "limitations": [
+      "候选池中含一些未被标为相关的可接受选项，0 标签是“未入选”而非绝对负例；",
+      "仍是小样本、自标注的课程代理评测，不是平台销量或真实用户满意度；",
+      "宽查询权重更依赖语义/口味，不能替代锁定约束场景下的约束遵守评估。"
+    ]
+  },
+  "methods": [
+    {
+      "id": "full",
+      "label": "完整模型",
+      "detail": "BGE 本地语义 + 八维口味 + 性价比 + 本地真实度（默认权重）",
+      "mode": "full",
+      "embedder": {
+        "name": "bge-small-zh-v1.5",
+        "label": "BAAI/bge-small-zh-v1.5（本地 ONNX int8）",
+        "dim": 512
+      },
+      "metrics": {
+        "ndcg@5": 0.9188,
+        "mrr": 1.0,
+        "precision@3": 0.6458,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 0.9827,
+        "avg_local_authenticity": 4.4265,
+        "avg_touristy": 2.0588,
+        "avg_returned": 2.125,
+        "distinct_items": 32,
+        "empty_cases": [],
+        "case_count": 16
+      },
+      "per_case": [
+        {
+          "id": "E01",
+          "query": "一个人 早餐 米粉 香辣 不要太油 25元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN016",
+            "HN015",
+            "HN007",
+            "HN008",
+            "HN027"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            1,
+            1,
+            2
+          ],
+          "ndcg@5": 0.9835,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.1294,
+          "avg_local_authenticity": 4.4,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 7.4
+        },
+        {
+          "id": "E02",
+          "query": "湘菜 家庭聚餐 人均80元 本地人常去",
+          "city": "湘潭",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN034",
+            "HN038"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 2.5
+        },
+        {
+          "id": "E03",
+          "query": "鱼粉 早餐 一个人 20元以内",
+          "city": "衡阳",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN041",
+            "HN040",
+            "HN045"
+          ],
+          "relevance_grades": [
+            2,
+            3,
+            1
+          ],
+          "ndcg@5": 0.8428,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9804,
+          "avg_local_authenticity": 4.1667,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "E04",
+          "query": "牛肉粉 早餐 25元以内",
+          "city": "常德",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN065",
+            "HN058",
+            "HN059"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0196,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "E05",
+          "query": "特产 伴手礼 50元以内 不要网红",
+          "city": "湘西州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN099",
+            "HN098"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E06",
+          "query": "湖南 腊味 特产 伴手礼 100元以内",
+          "city": null,
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN098",
+            "HN030",
+            "HN088"
+          ],
+          "relevance_grades": [
+            3,
+            0,
+            3
+          ],
+          "ndcg@5": 0.7039,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9333,
+          "avg_local_authenticity": 4.8333,
+          "avg_touristy": 1.6667,
+          "elapsed_ms": 2.1
+        },
+        {
+          "id": "E07",
+          "query": "小吃 夜宵 朋友聚餐 60元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN009",
+            "HN026"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.25,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "E08",
+          "query": "鱼粉 早餐 20元以内",
+          "city": "郴州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN080",
+            "HN075"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9118,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E09",
+          "query": "特产 伴手礼 40元以内 不要网红",
+          "city": "邵阳",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN047",
+            "HN048"
+          ],
+          "relevance_grades": [
+            3,
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8417,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "E10",
+          "query": "血鸭 家庭聚餐 80元以内",
+          "city": "永州",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN082"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0476,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 1.7
+        },
+        {
+          "id": "E11",
+          "query": "三下锅 腊肉 70元以内",
+          "city": "张家界",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN066",
+            "HN067"
+          ],
+          "relevance_grades": [
+            3,
+            2
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.219,
+          "avg_local_authenticity": 3.75,
+          "avg_touristy": 3.5,
+          "elapsed_ms": 1.6
+        },
+        {
+          "id": "E12",
+          "query": "酸萝卜 小吃 一人食 20元以内",
+          "city": "怀化",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN089"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.4,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E13",
+          "query": "下午茶 糕点 伴手礼 50元以内",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN022",
+            "HN023"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0625,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "E14",
+          "query": "土菜 家庭聚餐 50元以内",
+          "city": "株洲",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN033",
+            "HN030"
+          ],
+          "relevance_grades": [
+            3,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.7619,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 1.7
+        },
+        {
+          "id": "E15",
+          "query": "麻辣烫 夜宵 30元以内",
+          "city": "益阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN071"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 1.6
+        },
+        {
+          "id": "E16",
+          "query": "烧烤 夜宵 朋友聚餐 70元以内",
+          "city": "岳阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN052"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9231,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 1.8
+        }
+      ]
+    },
+    {
+      "id": "hash_full",
+      "label": "哈希向量替代",
+      "detail": "同一结构，改用字符 n-gram 哈希向量（无预训练语义模型）",
+      "mode": "full",
+      "embedder": {
+        "name": "hash-char-ngram",
+        "label": "内置字符 n-gram 哈希（768 维，无模型回退）",
+        "dim": 768
+      },
+      "metrics": {
+        "ndcg@5": 0.9222,
+        "mrr": 1.0,
+        "precision@3": 0.6458,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 0.9827,
+        "avg_local_authenticity": 4.4265,
+        "avg_touristy": 2.0588,
+        "avg_returned": 2.125,
+        "distinct_items": 32,
+        "empty_cases": [],
+        "case_count": 16
+      },
+      "per_case": [
+        {
+          "id": "E01",
+          "query": "一个人 早餐 米粉 香辣 不要太油 25元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN008",
+            "HN007",
+            "HN027",
+            "HN015",
+            "HN016"
+          ],
+          "relevance_grades": [
+            1,
+            1,
+            2,
+            3,
+            3
+          ],
+          "ndcg@5": 0.6446,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.1294,
+          "avg_local_authenticity": 4.4,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 0.3
+        },
+        {
+          "id": "E02",
+          "query": "湘菜 家庭聚餐 人均80元 本地人常去",
+          "city": "湘潭",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN038",
+            "HN034"
+          ],
+          "relevance_grades": [
+            3,
+            2
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E03",
+          "query": "鱼粉 早餐 一个人 20元以内",
+          "city": "衡阳",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN041",
+            "HN040",
+            "HN045"
+          ],
+          "relevance_grades": [
+            2,
+            3,
+            1
+          ],
+          "ndcg@5": 0.8428,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9804,
+          "avg_local_authenticity": 4.1667,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E04",
+          "query": "牛肉粉 早餐 25元以内",
+          "city": "常德",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN065",
+            "HN058",
+            "HN059"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0196,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E05",
+          "query": "特产 伴手礼 50元以内 不要网红",
+          "city": "湘西州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN099",
+            "HN098"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E06",
+          "query": "湖南 腊味 特产 伴手礼 100元以内",
+          "city": null,
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN098",
+            "HN088",
+            "HN030"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            0
+          ],
+          "ndcg@5": 0.7654,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9333,
+          "avg_local_authenticity": 4.8333,
+          "avg_touristy": 1.6667,
+          "elapsed_ms": 0.2
+        },
+        {
+          "id": "E07",
+          "query": "小吃 夜宵 朋友聚餐 60元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN026",
+            "HN009"
+          ],
+          "relevance_grades": [
+            3,
+            2
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.25,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E08",
+          "query": "鱼粉 早餐 20元以内",
+          "city": "郴州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN080",
+            "HN075"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9118,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E09",
+          "query": "特产 伴手礼 40元以内 不要网红",
+          "city": "邵阳",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN047",
+            "HN048"
+          ],
+          "relevance_grades": [
+            3,
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8417,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 0.3
+        },
+        {
+          "id": "E10",
+          "query": "血鸭 家庭聚餐 80元以内",
+          "city": "永州",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN082"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0476,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 0.2
+        },
+        {
+          "id": "E11",
+          "query": "三下锅 腊肉 70元以内",
+          "city": "张家界",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN066",
+            "HN067"
+          ],
+          "relevance_grades": [
+            3,
+            2
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.219,
+          "avg_local_authenticity": 3.75,
+          "avg_touristy": 3.5,
+          "elapsed_ms": 0.2
+        },
+        {
+          "id": "E12",
+          "query": "酸萝卜 小吃 一人食 20元以内",
+          "city": "怀化",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN089"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.4,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E13",
+          "query": "下午茶 糕点 伴手礼 50元以内",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN022",
+            "HN023"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0625,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E14",
+          "query": "土菜 家庭聚餐 50元以内",
+          "city": "株洲",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN033",
+            "HN030"
+          ],
+          "relevance_grades": [
+            3,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.7619,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E15",
+          "query": "麻辣烫 夜宵 30元以内",
+          "city": "益阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN071"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 0.2
+        },
+        {
+          "id": "E16",
+          "query": "烧烤 夜宵 朋友聚餐 70元以内",
+          "city": "岳阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN052"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9231,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 0.2
+        }
+      ]
+    },
+    {
+      "id": "keyword",
+      "label": "关键词基线",
+      "detail": "词面匹配，不使用 BGE 语义向量，也不使用八维口味余弦",
+      "mode": "keyword",
+      "embedder": {
+        "name": "bge-small-zh-v1.5",
+        "label": "BAAI/bge-small-zh-v1.5（本地 ONNX int8）",
+        "dim": 512
+      },
+      "metrics": {
+        "ndcg@5": 0.9344,
+        "mrr": 0.9688,
+        "precision@3": 0.6458,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 0.9827,
+        "avg_local_authenticity": 4.4265,
+        "avg_touristy": 2.0588,
+        "avg_returned": 2.125,
+        "distinct_items": 32,
+        "empty_cases": [],
+        "case_count": 16
+      },
+      "per_case": [
+        {
+          "id": "E01",
+          "query": "一个人 早餐 米粉 香辣 不要太油 25元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN008",
+            "HN016",
+            "HN027",
+            "HN015",
+            "HN007"
+          ],
+          "relevance_grades": [
+            1,
+            3,
+            2,
+            3,
+            1
+          ],
+          "ndcg@5": 0.7513,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.1294,
+          "avg_local_authenticity": 4.4,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 0.4
+        },
+        {
+          "id": "E02",
+          "query": "湘菜 家庭聚餐 人均80元 本地人常去",
+          "city": "湘潭",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN038",
+            "HN034"
+          ],
+          "relevance_grades": [
+            3,
+            2
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E03",
+          "query": "鱼粉 早餐 一个人 20元以内",
+          "city": "衡阳",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN040",
+            "HN041",
+            "HN045"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9804,
+          "avg_local_authenticity": 4.1667,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E04",
+          "query": "牛肉粉 早餐 25元以内",
+          "city": "常德",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN065",
+            "HN058",
+            "HN059"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0196,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E05",
+          "query": "特产 伴手礼 50元以内 不要网红",
+          "city": "湘西州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN099",
+            "HN098"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E06",
+          "query": "湖南 腊味 特产 伴手礼 100元以内",
+          "city": null,
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN030",
+            "HN088",
+            "HN098"
+          ],
+          "relevance_grades": [
+            0,
+            3,
+            3
+          ],
+          "ndcg@5": 0.5307,
+          "mrr": 0.5,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9333,
+          "avg_local_authenticity": 4.8333,
+          "avg_touristy": 1.6667,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E07",
+          "query": "小吃 夜宵 朋友聚餐 60元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN026",
+            "HN009"
+          ],
+          "relevance_grades": [
+            3,
+            2
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.25,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E08",
+          "query": "鱼粉 早餐 20元以内",
+          "city": "郴州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN075",
+            "HN080"
+          ],
+          "relevance_grades": [
+            3,
+            2
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9118,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E09",
+          "query": "特产 伴手礼 40元以内 不要网红",
+          "city": "邵阳",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN047",
+            "HN048"
+          ],
+          "relevance_grades": [
+            3,
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8417,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E10",
+          "query": "血鸭 家庭聚餐 80元以内",
+          "city": "永州",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN082"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0476,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E11",
+          "query": "三下锅 腊肉 70元以内",
+          "city": "张家界",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN066",
+            "HN067"
+          ],
+          "relevance_grades": [
+            3,
+            2
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.219,
+          "avg_local_authenticity": 3.75,
+          "avg_touristy": 3.5,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E12",
+          "query": "酸萝卜 小吃 一人食 20元以内",
+          "city": "怀化",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN089"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.4,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E13",
+          "query": "下午茶 糕点 伴手礼 50元以内",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN022",
+            "HN023"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0625,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E14",
+          "query": "土菜 家庭聚餐 50元以内",
+          "city": "株洲",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN033",
+            "HN030"
+          ],
+          "relevance_grades": [
+            3,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.7619,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E15",
+          "query": "麻辣烫 夜宵 30元以内",
+          "city": "益阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN071"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 0.1
+        },
+        {
+          "id": "E16",
+          "query": "烧烤 夜宵 朋友聚餐 70元以内",
+          "city": "岳阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN052"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9231,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 0.1
+        }
+      ]
+    },
+    {
+      "id": "no_taste",
+      "label": "去口味维度",
+      "detail": "去掉八维口味匹配，保留语义/性价比/本地真实度",
+      "mode": "full",
+      "embedder": {
+        "name": "bge-small-zh-v1.5",
+        "label": "BAAI/bge-small-zh-v1.5（本地 ONNX int8）",
+        "dim": 512
+      },
+      "metrics": {
+        "ndcg@5": 0.9198,
+        "mrr": 1.0,
+        "precision@3": 0.6458,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 0.9827,
+        "avg_local_authenticity": 4.4265,
+        "avg_touristy": 2.0588,
+        "avg_returned": 2.125,
+        "distinct_items": 32,
+        "empty_cases": [],
+        "case_count": 16
+      },
+      "per_case": [
+        {
+          "id": "E01",
+          "query": "一个人 早餐 米粉 香辣 不要太油 25元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN016",
+            "HN015",
+            "HN027",
+            "HN007",
+            "HN008"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.1294,
+          "avg_local_authenticity": 4.4,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.4
+        },
+        {
+          "id": "E02",
+          "query": "湘菜 家庭聚餐 人均80元 本地人常去",
+          "city": "湘潭",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN034",
+            "HN038"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "E03",
+          "query": "鱼粉 早餐 一个人 20元以内",
+          "city": "衡阳",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN041",
+            "HN040",
+            "HN045"
+          ],
+          "relevance_grades": [
+            2,
+            3,
+            1
+          ],
+          "ndcg@5": 0.8428,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9804,
+          "avg_local_authenticity": 4.1667,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "E04",
+          "query": "牛肉粉 早餐 25元以内",
+          "city": "常德",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN065",
+            "HN058",
+            "HN059"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0196,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "E05",
+          "query": "特产 伴手礼 50元以内 不要网红",
+          "city": "湘西州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN099",
+            "HN098"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "E06",
+          "query": "湖南 腊味 特产 伴手礼 100元以内",
+          "city": null,
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN098",
+            "HN030",
+            "HN088"
+          ],
+          "relevance_grades": [
+            3,
+            0,
+            3
+          ],
+          "ndcg@5": 0.7039,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9333,
+          "avg_local_authenticity": 4.8333,
+          "avg_touristy": 1.6667,
+          "elapsed_ms": 2.1
+        },
+        {
+          "id": "E07",
+          "query": "小吃 夜宵 朋友聚餐 60元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN009",
+            "HN026"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.25,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.1
+        },
+        {
+          "id": "E08",
+          "query": "鱼粉 早餐 20元以内",
+          "city": "郴州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN080",
+            "HN075"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9118,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 1.7
+        },
+        {
+          "id": "E09",
+          "query": "特产 伴手礼 40元以内 不要网红",
+          "city": "邵阳",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN047",
+            "HN048"
+          ],
+          "relevance_grades": [
+            3,
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8417,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E10",
+          "query": "血鸭 家庭聚餐 80元以内",
+          "city": "永州",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN082"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0476,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 1.7
+        },
+        {
+          "id": "E11",
+          "query": "三下锅 腊肉 70元以内",
+          "city": "张家界",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN066",
+            "HN067"
+          ],
+          "relevance_grades": [
+            3,
+            2
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.219,
+          "avg_local_authenticity": 3.75,
+          "avg_touristy": 3.5,
+          "elapsed_ms": 1.6
+        },
+        {
+          "id": "E12",
+          "query": "酸萝卜 小吃 一人食 20元以内",
+          "city": "怀化",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN089"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.4,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "E13",
+          "query": "下午茶 糕点 伴手礼 50元以内",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN022",
+            "HN023"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0625,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "E14",
+          "query": "土菜 家庭聚餐 50元以内",
+          "city": "株洲",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN033",
+            "HN030"
+          ],
+          "relevance_grades": [
+            3,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.7619,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "E15",
+          "query": "麻辣烫 夜宵 30元以内",
+          "city": "益阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN071"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "E16",
+          "query": "烧烤 夜宵 朋友聚餐 70元以内",
+          "city": "岳阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN052"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9231,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 2.4
+        }
+      ]
+    },
+    {
+      "id": "no_semantic",
+      "label": "去语义维度",
+      "detail": "去掉 BGE 语义相似度，保留口味/性价比/本地真实度",
+      "mode": "full",
+      "embedder": {
+        "name": "bge-small-zh-v1.5",
+        "label": "BAAI/bge-small-zh-v1.5（本地 ONNX int8）",
+        "dim": 512
+      },
+      "metrics": {
+        "ndcg@5": 0.8907,
+        "mrr": 1.0,
+        "precision@3": 0.6458,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 0.9827,
+        "avg_local_authenticity": 4.4265,
+        "avg_touristy": 2.0588,
+        "avg_returned": 2.125,
+        "distinct_items": 32,
+        "empty_cases": [],
+        "case_count": 16
+      },
+      "per_case": [
+        {
+          "id": "E01",
+          "query": "一个人 早餐 米粉 香辣 不要太油 25元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN008",
+            "HN016",
+            "HN015",
+            "HN007",
+            "HN027"
+          ],
+          "relevance_grades": [
+            1,
+            3,
+            3,
+            1,
+            2
+          ],
+          "ndcg@5": 0.7651,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.1294,
+          "avg_local_authenticity": 4.4,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.6
+        },
+        {
+          "id": "E02",
+          "query": "湘菜 家庭聚餐 人均80元 本地人常去",
+          "city": "湘潭",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN038",
+            "HN034"
+          ],
+          "relevance_grades": [
+            3,
+            2
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 2.3
+        },
+        {
+          "id": "E03",
+          "query": "鱼粉 早餐 一个人 20元以内",
+          "city": "衡阳",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN045",
+            "HN040",
+            "HN041"
+          ],
+          "relevance_grades": [
+            1,
+            3,
+            2
+          ],
+          "ndcg@5": 0.7364,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9804,
+          "avg_local_authenticity": 4.1667,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 2.1
+        },
+        {
+          "id": "E04",
+          "query": "牛肉粉 早餐 25元以内",
+          "city": "常德",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN065",
+            "HN058",
+            "HN059"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0196,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E05",
+          "query": "特产 伴手礼 50元以内 不要网红",
+          "city": "湘西州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN099",
+            "HN098"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.1
+        },
+        {
+          "id": "E06",
+          "query": "湖南 腊味 特产 伴手礼 100元以内",
+          "city": null,
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN098",
+            "HN030",
+            "HN088"
+          ],
+          "relevance_grades": [
+            3,
+            0,
+            3
+          ],
+          "ndcg@5": 0.7039,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9333,
+          "avg_local_authenticity": 4.8333,
+          "avg_touristy": 1.6667,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "E07",
+          "query": "小吃 夜宵 朋友聚餐 60元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN009",
+            "HN026"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.25,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "E08",
+          "query": "鱼粉 早餐 20元以内",
+          "city": "郴州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN075",
+            "HN080"
+          ],
+          "relevance_grades": [
+            3,
+            2
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9118,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "E09",
+          "query": "特产 伴手礼 40元以内 不要网红",
+          "city": "邵阳",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN047",
+            "HN048"
+          ],
+          "relevance_grades": [
+            3,
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8417,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "E10",
+          "query": "血鸭 家庭聚餐 80元以内",
+          "city": "永州",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN082"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0476,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E11",
+          "query": "三下锅 腊肉 70元以内",
+          "city": "张家界",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN067",
+            "HN066"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.219,
+          "avg_local_authenticity": 3.75,
+          "avg_touristy": 3.5,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "E12",
+          "query": "酸萝卜 小吃 一人食 20元以内",
+          "city": "怀化",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN089"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.4,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "E13",
+          "query": "下午茶 糕点 伴手礼 50元以内",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN022",
+            "HN023"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0625,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "E14",
+          "query": "土菜 家庭聚餐 50元以内",
+          "city": "株洲",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN030",
+            "HN033"
+          ],
+          "relevance_grades": [
+            1,
+            3
+          ],
+          "ndcg@5": 0.7098,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.7619,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E15",
+          "query": "麻辣烫 夜宵 30元以内",
+          "city": "益阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN071"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 2.1
+        },
+        {
+          "id": "E16",
+          "query": "烧烤 夜宵 朋友聚餐 70元以内",
+          "city": "岳阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN052"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9231,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 2.3
+        }
+      ]
+    },
+    {
+      "id": "no_value",
+      "label": "去性价比维度",
+      "detail": "去掉同品类价格比，保留语义/口味/本地真实度",
+      "mode": "full",
+      "embedder": {
+        "name": "bge-small-zh-v1.5",
+        "label": "BAAI/bge-small-zh-v1.5（本地 ONNX int8）",
+        "dim": 512
+      },
+      "metrics": {
+        "ndcg@5": 0.9188,
+        "mrr": 1.0,
+        "precision@3": 0.6458,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 0.9827,
+        "avg_local_authenticity": 4.4265,
+        "avg_touristy": 2.0588,
+        "avg_returned": 2.125,
+        "distinct_items": 32,
+        "empty_cases": [],
+        "case_count": 16
+      },
+      "per_case": [
+        {
+          "id": "E01",
+          "query": "一个人 早餐 米粉 香辣 不要太油 25元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN016",
+            "HN015",
+            "HN007",
+            "HN008",
+            "HN027"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            1,
+            1,
+            2
+          ],
+          "ndcg@5": 0.9835,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.1294,
+          "avg_local_authenticity": 4.4,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.8
+        },
+        {
+          "id": "E02",
+          "query": "湘菜 家庭聚餐 人均80元 本地人常去",
+          "city": "湘潭",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN034",
+            "HN038"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "E03",
+          "query": "鱼粉 早餐 一个人 20元以内",
+          "city": "衡阳",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN041",
+            "HN040",
+            "HN045"
+          ],
+          "relevance_grades": [
+            2,
+            3,
+            1
+          ],
+          "ndcg@5": 0.8428,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9804,
+          "avg_local_authenticity": 4.1667,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E04",
+          "query": "牛肉粉 早餐 25元以内",
+          "city": "常德",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN065",
+            "HN058",
+            "HN059"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0196,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 1.7
+        },
+        {
+          "id": "E05",
+          "query": "特产 伴手礼 50元以内 不要网红",
+          "city": "湘西州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN099",
+            "HN098"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E06",
+          "query": "湖南 腊味 特产 伴手礼 100元以内",
+          "city": null,
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN098",
+            "HN030",
+            "HN088"
+          ],
+          "relevance_grades": [
+            3,
+            0,
+            3
+          ],
+          "ndcg@5": 0.7039,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9333,
+          "avg_local_authenticity": 4.8333,
+          "avg_touristy": 1.6667,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "E07",
+          "query": "小吃 夜宵 朋友聚餐 60元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN009",
+            "HN026"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.25,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "E08",
+          "query": "鱼粉 早餐 20元以内",
+          "city": "郴州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN080",
+            "HN075"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9118,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 1.6
+        },
+        {
+          "id": "E09",
+          "query": "特产 伴手礼 40元以内 不要网红",
+          "city": "邵阳",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN047",
+            "HN048"
+          ],
+          "relevance_grades": [
+            3,
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8417,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "E10",
+          "query": "血鸭 家庭聚餐 80元以内",
+          "city": "永州",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN082"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0476,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 1.7
+        },
+        {
+          "id": "E11",
+          "query": "三下锅 腊肉 70元以内",
+          "city": "张家界",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN066",
+            "HN067"
+          ],
+          "relevance_grades": [
+            3,
+            2
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.219,
+          "avg_local_authenticity": 3.75,
+          "avg_touristy": 3.5,
+          "elapsed_ms": 1.6
+        },
+        {
+          "id": "E12",
+          "query": "酸萝卜 小吃 一人食 20元以内",
+          "city": "怀化",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN089"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.4,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 1.7
+        },
+        {
+          "id": "E13",
+          "query": "下午茶 糕点 伴手礼 50元以内",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN022",
+            "HN023"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0625,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "E14",
+          "query": "土菜 家庭聚餐 50元以内",
+          "city": "株洲",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN033",
+            "HN030"
+          ],
+          "relevance_grades": [
+            3,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.7619,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 1.7
+        },
+        {
+          "id": "E15",
+          "query": "麻辣烫 夜宵 30元以内",
+          "city": "益阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN071"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E16",
+          "query": "烧烤 夜宵 朋友聚餐 70元以内",
+          "city": "岳阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN052"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9231,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 1.9
+        }
+      ]
+    },
+    {
+      "id": "no_auth",
+      "label": "去本地真实度维度",
+      "detail": "去掉本地真实度/网红度软排序，保留语义/口味/性价比",
+      "mode": "full",
+      "embedder": {
+        "name": "bge-small-zh-v1.5",
+        "label": "BAAI/bge-small-zh-v1.5（本地 ONNX int8）",
+        "dim": 512
+      },
+      "metrics": {
+        "ndcg@5": 0.9188,
+        "mrr": 1.0,
+        "precision@3": 0.6458,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 0.9827,
+        "avg_local_authenticity": 4.4265,
+        "avg_touristy": 2.0588,
+        "avg_returned": 2.125,
+        "distinct_items": 32,
+        "empty_cases": [],
+        "case_count": 16
+      },
+      "per_case": [
+        {
+          "id": "E01",
+          "query": "一个人 早餐 米粉 香辣 不要太油 25元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN016",
+            "HN015",
+            "HN007",
+            "HN008",
+            "HN027"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            1,
+            1,
+            2
+          ],
+          "ndcg@5": 0.9835,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.1294,
+          "avg_local_authenticity": 4.4,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.3
+        },
+        {
+          "id": "E02",
+          "query": "湘菜 家庭聚餐 人均80元 本地人常去",
+          "city": "湘潭",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN034",
+            "HN038"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E03",
+          "query": "鱼粉 早餐 一个人 20元以内",
+          "city": "衡阳",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN041",
+            "HN040",
+            "HN045"
+          ],
+          "relevance_grades": [
+            2,
+            3,
+            1
+          ],
+          "ndcg@5": 0.8428,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9804,
+          "avg_local_authenticity": 4.1667,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "E04",
+          "query": "牛肉粉 早餐 25元以内",
+          "city": "常德",
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN065",
+            "HN058",
+            "HN059"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0196,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.3333,
+          "elapsed_ms": 1.7
+        },
+        {
+          "id": "E05",
+          "query": "特产 伴手礼 50元以内 不要网红",
+          "city": "湘西州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN099",
+            "HN098"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E06",
+          "query": "湖南 腊味 特产 伴手礼 100元以内",
+          "city": null,
+          "candidate_count": 3,
+          "returned": 3,
+          "ranked_ids": [
+            "HN098",
+            "HN030",
+            "HN088"
+          ],
+          "relevance_grades": [
+            3,
+            0,
+            3
+          ],
+          "ndcg@5": 0.7039,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9333,
+          "avg_local_authenticity": 4.8333,
+          "avg_touristy": 1.6667,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E07",
+          "query": "小吃 夜宵 朋友聚餐 60元以内 不要网红",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN009",
+            "HN026"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.25,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.5
+        },
+        {
+          "id": "E08",
+          "query": "鱼粉 早餐 20元以内",
+          "city": "郴州",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN080",
+            "HN075"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9118,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 2.1
+        },
+        {
+          "id": "E09",
+          "query": "特产 伴手礼 40元以内 不要网红",
+          "city": "邵阳",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN047",
+            "HN048"
+          ],
+          "relevance_grades": [
+            3,
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8417,
+          "avg_local_authenticity": 4.75,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 2.7
+        },
+        {
+          "id": "E10",
+          "query": "血鸭 家庭聚餐 80元以内",
+          "city": "永州",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN082"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0476,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.5
+        },
+        {
+          "id": "E11",
+          "query": "三下锅 腊肉 70元以内",
+          "city": "张家界",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN066",
+            "HN067"
+          ],
+          "relevance_grades": [
+            3,
+            2
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.219,
+          "avg_local_authenticity": 3.75,
+          "avg_touristy": 3.5,
+          "elapsed_ms": 2.3
+        },
+        {
+          "id": "E12",
+          "query": "酸萝卜 小吃 一人食 20元以内",
+          "city": "怀化",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN089"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.4,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 2.7
+        },
+        {
+          "id": "E13",
+          "query": "下午茶 糕点 伴手礼 50元以内",
+          "city": "长沙",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN022",
+            "HN023"
+          ],
+          "relevance_grades": [
+            2,
+            3
+          ],
+          "ndcg@5": 0.834,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0625,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.6
+        },
+        {
+          "id": "E14",
+          "query": "土菜 家庭聚餐 50元以内",
+          "city": "株洲",
+          "candidate_count": 2,
+          "returned": 2,
+          "ranked_ids": [
+            "HN033",
+            "HN030"
+          ],
+          "relevance_grades": [
+            3,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.7619,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.5,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "E15",
+          "query": "麻辣烫 夜宵 30元以内",
+          "city": "益阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN071"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.0,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "E16",
+          "query": "烧烤 夜宵 朋友聚餐 70元以内",
+          "city": "岳阳",
+          "candidate_count": 1,
+          "returned": 1,
+          "ranked_ids": [
+            "HN052"
+          ],
+          "relevance_grades": [
+            3
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9231,
+          "avg_local_authenticity": 4.0,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 2.0
+        }
+      ]
+    }
+  ],
+  "leaderboard": [
+    {
+      "rank": 1,
+      "id": "keyword",
+      "label": "关键词基线",
+      "ndcg@5": 0.9344,
+      "mrr": 0.9688,
+      "precision@3": 0.6458,
+      "hit@3": 1.0,
+      "avg_price_ratio": 0.9827,
+      "avg_local_authenticity": 4.4265,
+      "distinct_items": 32
+    },
+    {
+      "rank": 2,
+      "id": "hash_full",
+      "label": "哈希向量替代",
+      "ndcg@5": 0.9222,
+      "mrr": 1.0,
+      "precision@3": 0.6458,
+      "hit@3": 1.0,
+      "avg_price_ratio": 0.9827,
+      "avg_local_authenticity": 4.4265,
+      "distinct_items": 32
+    },
+    {
+      "rank": 3,
+      "id": "no_taste",
+      "label": "去口味维度",
+      "ndcg@5": 0.9198,
+      "mrr": 1.0,
+      "precision@3": 0.6458,
+      "hit@3": 1.0,
+      "avg_price_ratio": 0.9827,
+      "avg_local_authenticity": 4.4265,
+      "distinct_items": 32
+    },
+    {
+      "rank": 4,
+      "id": "full",
+      "label": "完整模型",
+      "ndcg@5": 0.9188,
+      "mrr": 1.0,
+      "precision@3": 0.6458,
+      "hit@3": 1.0,
+      "avg_price_ratio": 0.9827,
+      "avg_local_authenticity": 4.4265,
+      "distinct_items": 32
+    },
+    {
+      "rank": 5,
+      "id": "no_value",
+      "label": "去性价比维度",
+      "ndcg@5": 0.9188,
+      "mrr": 1.0,
+      "precision@3": 0.6458,
+      "hit@3": 1.0,
+      "avg_price_ratio": 0.9827,
+      "avg_local_authenticity": 4.4265,
+      "distinct_items": 32
+    },
+    {
+      "rank": 6,
+      "id": "no_auth",
+      "label": "去本地真实度维度",
+      "ndcg@5": 0.9188,
+      "mrr": 1.0,
+      "precision@3": 0.6458,
+      "hit@3": 1.0,
+      "avg_price_ratio": 0.9827,
+      "avg_local_authenticity": 4.4265,
+      "distinct_items": 32
+    },
+    {
+      "rank": 7,
+      "id": "no_semantic",
+      "label": "去语义维度",
+      "ndcg@5": 0.8907,
+      "mrr": 1.0,
+      "precision@3": 0.6458,
+      "hit@3": 1.0,
+      "avg_price_ratio": 0.9827,
+      "avg_local_authenticity": 4.4265,
+      "distinct_items": 32
+    }
+  ],
+  "broad_methods": [
+    {
+      "id": "full",
+      "label": "完整模型",
+      "detail": "BGE 本地语义 + 八维口味 + 性价比 + 本地真实度（默认权重）",
+      "mode": "full",
+      "embedder": {
+        "name": "bge-small-zh-v1.5",
+        "label": "BAAI/bge-small-zh-v1.5（本地 ONNX int8）",
+        "dim": 512
+      },
+      "metrics": {
+        "ndcg@5": 0.9058,
+        "mrr": 1.0,
+        "precision@3": 0.9583,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 1.0547,
+        "avg_local_authenticity": 4.3,
+        "avg_touristy": 2.275,
+        "avg_returned": 5.0,
+        "distinct_items": 38,
+        "empty_cases": [],
+        "case_count": 8
+      },
+      "per_case": [
+        {
+          "id": "R01",
+          "query": "香辣 微酸 不要太油 不要网红",
+          "city": "长沙",
+          "candidate_count": 12,
+          "returned": 5,
+          "ranked_ids": [
+            "HN016",
+            "HN027",
+            "HN007",
+            "HN015",
+            "HN009"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            2,
+            3,
+            1
+          ],
+          "ndcg@5": 0.9451,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9953,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "R02",
+          "query": "香辣 下饭 快炒",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN011",
+            "HN012",
+            "HN013",
+            "HN010",
+            "HN027"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            2,
+            2,
+            0
+          ],
+          "ndcg@5": 0.9245,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9913,
+          "avg_local_authenticity": 3.8,
+          "avg_touristy": 3.4,
+          "elapsed_ms": 2.1
+        },
+        {
+          "id": "R03",
+          "query": "甜润 软糯 不太甜",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN006",
+            "HN022",
+            "HN023",
+            "HN016",
+            "HN028"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            2,
+            0,
+            1
+          ],
+          "ndcg@5": 0.9686,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0432,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 2.2,
+          "elapsed_ms": 2.1
+        },
+        {
+          "id": "R04",
+          "query": "香辣 浓香 不要网红",
+          "city": "常德",
+          "candidate_count": 8,
+          "returned": 5,
+          "ranked_ids": [
+            "HN060",
+            "HN065",
+            "HN059",
+            "HN061",
+            "HN058"
+          ],
+          "relevance_grades": [
+            2,
+            3,
+            2,
+            2,
+            3
+          ],
+          "ndcg@5": 0.8404,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0963,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.4,
+          "elapsed_ms": 1.7
+        },
+        {
+          "id": "R05",
+          "query": "香辣 不要太油 本地人常去",
+          "city": "衡阳",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN042",
+            "HN041",
+            "HN040",
+            "HN044",
+            "HN045"
+          ],
+          "relevance_grades": [
+            1,
+            2,
+            3,
+            1,
+            3
+          ],
+          "ndcg@5": 0.694,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0778,
+          "avg_local_authenticity": 4.2,
+          "avg_touristy": 2.2,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "R06",
+          "query": "酸辣 香辣 烟熏 本地人常去",
+          "city": "湘西州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN096",
+            "HN100",
+            "HN095",
+            "HN097",
+            "HN098"
+          ],
+          "relevance_grades": [
+            3,
+            1,
+            2,
+            1,
+            3
+          ],
+          "ndcg@5": 0.8934,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9175,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 2.6,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "R07",
+          "query": "香辣 微酸 不要太油 本地人常去",
+          "city": "郴州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN079",
+            "HN080",
+            "HN075",
+            "HN076",
+            "HN077"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9537,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "R08",
+          "query": "香辣 浓香 不要网红",
+          "city": "湘潭",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN038",
+            "HN039",
+            "HN037",
+            "HN035",
+            "HN036"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            0,
+            2,
+            0
+          ],
+          "ndcg@5": 0.98,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.3623,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 1.8
+        }
+      ]
+    },
+    {
+      "id": "hash_full",
+      "label": "哈希向量替代",
+      "detail": "同一结构，改用字符 n-gram 哈希向量（无预训练语义模型）",
+      "mode": "full",
+      "embedder": {
+        "name": "hash-char-ngram",
+        "label": "内置字符 n-gram 哈希（768 维，无模型回退）",
+        "dim": 768
+      },
+      "metrics": {
+        "ndcg@5": 0.8619,
+        "mrr": 1.0,
+        "precision@3": 0.9167,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 1.0496,
+        "avg_local_authenticity": 4.3375,
+        "avg_touristy": 2.125,
+        "avg_returned": 5.0,
+        "distinct_items": 37,
+        "empty_cases": [],
+        "case_count": 8
+      },
+      "per_case": [
+        {
+          "id": "R01",
+          "query": "香辣 微酸 不要太油 不要网红",
+          "city": "长沙",
+          "candidate_count": 12,
+          "returned": 5,
+          "ranked_ids": [
+            "HN027",
+            "HN015",
+            "HN016",
+            "HN007",
+            "HN009"
+          ],
+          "relevance_grades": [
+            2,
+            3,
+            3,
+            2,
+            1
+          ],
+          "ndcg@5": 0.863,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9953,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 0.5
+        },
+        {
+          "id": "R02",
+          "query": "香辣 下饭 快炒",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN011",
+            "HN012",
+            "HN005",
+            "HN004",
+            "HN016"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            0,
+            0,
+            0
+          ],
+          "ndcg@5": 0.7428,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8635,
+          "avg_local_authenticity": 3.9,
+          "avg_touristy": 3.0,
+          "elapsed_ms": 0.5
+        },
+        {
+          "id": "R03",
+          "query": "甜润 软糯 不太甜",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN006",
+            "HN022",
+            "HN015",
+            "HN023",
+            "HN016"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            0,
+            2,
+            0
+          ],
+          "ndcg@5": 0.9253,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.905,
+          "avg_local_authenticity": 4.6,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 0.4
+        },
+        {
+          "id": "R04",
+          "query": "香辣 浓香 不要网红",
+          "city": "常德",
+          "candidate_count": 8,
+          "returned": 5,
+          "ranked_ids": [
+            "HN065",
+            "HN063",
+            "HN060",
+            "HN061",
+            "HN064"
+          ],
+          "relevance_grades": [
+            3,
+            1,
+            2,
+            2,
+            1
+          ],
+          "ndcg@5": 0.7033,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.4016,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 0.2
+        },
+        {
+          "id": "R05",
+          "query": "香辣 不要太油 本地人常去",
+          "city": "衡阳",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN040",
+            "HN045",
+            "HN044",
+            "HN042",
+            "HN041"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            1,
+            1,
+            2
+          ],
+          "ndcg@5": 0.9835,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0778,
+          "avg_local_authenticity": 4.2,
+          "avg_touristy": 2.2,
+          "elapsed_ms": 0.2
+        },
+        {
+          "id": "R06",
+          "query": "酸辣 香辣 烟熏 本地人常去",
+          "city": "湘西州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN096",
+            "HN095",
+            "HN100",
+            "HN097",
+            "HN099"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            1,
+            1,
+            0
+          ],
+          "ndcg@5": 0.7153,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8375,
+          "avg_local_authenticity": 4.2,
+          "avg_touristy": 2.6,
+          "elapsed_ms": 0.2
+        },
+        {
+          "id": "R07",
+          "query": "香辣 微酸 不要太油 本地人常去",
+          "city": "郴州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN080",
+            "HN075",
+            "HN079",
+            "HN077",
+            "HN076"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            3,
+            1,
+            1
+          ],
+          "ndcg@5": 0.9619,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9537,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 0.2
+        },
+        {
+          "id": "R08",
+          "query": "香辣 浓香 不要网红",
+          "city": "湘潭",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN038",
+            "HN039",
+            "HN035",
+            "HN036",
+            "HN037"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            2,
+            0,
+            0
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.3623,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 0.1
+        }
+      ]
+    },
+    {
+      "id": "keyword",
+      "label": "关键词基线",
+      "detail": "词面匹配，不使用 BGE 语义向量，也不使用八维口味余弦",
+      "mode": "keyword",
+      "embedder": {
+        "name": "bge-small-zh-v1.5",
+        "label": "BAAI/bge-small-zh-v1.5（本地 ONNX int8）",
+        "dim": 512
+      },
+      "metrics": {
+        "ndcg@5": 0.8325,
+        "mrr": 1.0,
+        "precision@3": 0.875,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 0.9997,
+        "avg_local_authenticity": 4.425,
+        "avg_touristy": 2.0,
+        "avg_returned": 5.0,
+        "distinct_items": 34,
+        "empty_cases": [],
+        "case_count": 8
+      },
+      "per_case": [
+        {
+          "id": "R01",
+          "query": "香辣 微酸 不要太油 不要网红",
+          "city": "长沙",
+          "candidate_count": 12,
+          "returned": 5,
+          "ranked_ids": [
+            "HN016",
+            "HN009",
+            "HN027",
+            "HN015",
+            "HN007"
+          ],
+          "relevance_grades": [
+            3,
+            1,
+            2,
+            3,
+            2
+          ],
+          "ndcg@5": 0.9117,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9953,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 0.3
+        },
+        {
+          "id": "R02",
+          "query": "香辣 下饭 快炒",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN011",
+            "HN005",
+            "HN016",
+            "HN009",
+            "HN027"
+          ],
+          "relevance_grades": [
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          "ndcg@5": 0.4555,
+          "mrr": 1.0,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8281,
+          "avg_local_authenticity": 4.4,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 0.7
+        },
+        {
+          "id": "R03",
+          "query": "甜润 软糯 不太甜",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN006",
+            "HN022",
+            "HN016",
+            "HN027",
+            "HN015"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            0,
+            0,
+            0
+          ],
+          "ndcg@5": 0.8313,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8565,
+          "avg_local_authenticity": 4.6,
+          "avg_touristy": 1.6,
+          "elapsed_ms": 0.7
+        },
+        {
+          "id": "R04",
+          "query": "香辣 浓香 不要网红",
+          "city": "常德",
+          "candidate_count": 8,
+          "returned": 5,
+          "ranked_ids": [
+            "HN065",
+            "HN058",
+            "HN059",
+            "HN060",
+            "HN063"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            2,
+            2,
+            1
+          ],
+          "ndcg@5": 0.9497,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0391,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.4,
+          "elapsed_ms": 0.2
+        },
+        {
+          "id": "R05",
+          "query": "香辣 不要太油 本地人常去",
+          "city": "衡阳",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN040",
+            "HN041",
+            "HN044",
+            "HN045",
+            "HN042"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            1,
+            3,
+            1
+          ],
+          "ndcg@5": 0.9316,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0778,
+          "avg_local_authenticity": 4.2,
+          "avg_touristy": 2.2,
+          "elapsed_ms": 0.5
+        },
+        {
+          "id": "R06",
+          "query": "酸辣 香辣 烟熏 本地人常去",
+          "city": "湘西州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN096",
+            "HN100",
+            "HN097",
+            "HN098",
+            "HN095"
+          ],
+          "relevance_grades": [
+            3,
+            1,
+            1,
+            3,
+            2
+          ],
+          "ndcg@5": 0.896,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9175,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 2.6,
+          "elapsed_ms": 0.2
+        },
+        {
+          "id": "R07",
+          "query": "香辣 微酸 不要太油 本地人常去",
+          "city": "郴州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN075",
+            "HN079",
+            "HN080",
+            "HN077",
+            "HN078"
+          ],
+          "relevance_grades": [
+            2,
+            3,
+            3,
+            1,
+            0
+          ],
+          "ndcg@5": 0.8262,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9211,
+          "avg_local_authenticity": 4.6,
+          "avg_touristy": 1.6,
+          "elapsed_ms": 0.2
+        },
+        {
+          "id": "R08",
+          "query": "香辣 浓香 不要网红",
+          "city": "湘潭",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN035",
+            "HN038",
+            "HN039",
+            "HN036",
+            "HN037"
+          ],
+          "relevance_grades": [
+            2,
+            3,
+            2,
+            0,
+            0
+          ],
+          "ndcg@5": 0.858,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.3623,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 0.2
+        }
+      ]
+    },
+    {
+      "id": "no_taste",
+      "label": "去口味维度",
+      "detail": "去掉八维口味匹配，保留语义/性价比/本地真实度",
+      "mode": "full",
+      "embedder": {
+        "name": "bge-small-zh-v1.5",
+        "label": "BAAI/bge-small-zh-v1.5（本地 ONNX int8）",
+        "dim": 512
+      },
+      "metrics": {
+        "ndcg@5": 0.7975,
+        "mrr": 0.8542,
+        "precision@3": 0.8333,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 1.003,
+        "avg_local_authenticity": 4.3,
+        "avg_touristy": 2.35,
+        "avg_returned": 5.0,
+        "distinct_items": 37,
+        "empty_cases": [],
+        "case_count": 8
+      },
+      "per_case": [
+        {
+          "id": "R01",
+          "query": "香辣 微酸 不要太油 不要网红",
+          "city": "长沙",
+          "candidate_count": 12,
+          "returned": 5,
+          "ranked_ids": [
+            "HN016",
+            "HN027",
+            "HN006",
+            "HN007",
+            "HN022"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            0,
+            2,
+            0
+          ],
+          "ndcg@5": 0.6978,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9035,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 2.1
+        },
+        {
+          "id": "R02",
+          "query": "香辣 下饭 快炒",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN011",
+            "HN010",
+            "HN012",
+            "HN013",
+            "HN027"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            3,
+            2,
+            0
+          ],
+          "ndcg@5": 0.8904,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9913,
+          "avg_local_authenticity": 3.8,
+          "avg_touristy": 3.4,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "R03",
+          "query": "甜润 软糯 不太甜",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN006",
+            "HN022",
+            "HN025",
+            "HN023",
+            "HN005"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            1,
+            2,
+            0
+          ],
+          "ndcg@5": 0.9617,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.721,
+          "avg_local_authenticity": 4.2,
+          "avg_touristy": 2.6,
+          "elapsed_ms": 2.3
+        },
+        {
+          "id": "R04",
+          "query": "香辣 浓香 不要网红",
+          "city": "常德",
+          "candidate_count": 8,
+          "returned": 5,
+          "ranked_ids": [
+            "HN062",
+            "HN060",
+            "HN065",
+            "HN059",
+            "HN058"
+          ],
+          "relevance_grades": [
+            0,
+            2,
+            3,
+            2,
+            3
+          ],
+          "ndcg@5": 0.6111,
+          "mrr": 0.5,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.1368,
+          "avg_local_authenticity": 4.6,
+          "avg_touristy": 2.4,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "R05",
+          "query": "香辣 不要太油 本地人常去",
+          "city": "衡阳",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN042",
+            "HN041",
+            "HN040",
+            "HN043",
+            "HN045"
+          ],
+          "relevance_grades": [
+            1,
+            2,
+            3,
+            0,
+            3
+          ],
+          "ndcg@5": 0.6626,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0378,
+          "avg_local_authenticity": 4.2,
+          "avg_touristy": 2.4,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "R06",
+          "query": "酸辣 香辣 烟熏 本地人常去",
+          "city": "湘西州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN096",
+            "HN098",
+            "HN097",
+            "HN100",
+            "HN095"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            1,
+            1,
+            2
+          ],
+          "ndcg@5": 0.9835,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9175,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 2.6,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "R07",
+          "query": "香辣 微酸 不要太油 本地人常去",
+          "city": "郴州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN079",
+            "HN080",
+            "HN075",
+            "HN076",
+            "HN077"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9537,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "R08",
+          "query": "香辣 浓香 不要网红",
+          "city": "湘潭",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN037",
+            "HN036",
+            "HN038",
+            "HN035",
+            "HN039"
+          ],
+          "relevance_grades": [
+            0,
+            0,
+            3,
+            2,
+            2
+          ],
+          "ndcg@5": 0.5728,
+          "mrr": 0.3333,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.3623,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 1.9
+        }
+      ]
+    },
+    {
+      "id": "no_semantic",
+      "label": "去语义维度",
+      "detail": "去掉 BGE 语义相似度，保留口味/性价比/本地真实度",
+      "mode": "full",
+      "embedder": {
+        "name": "bge-small-zh-v1.5",
+        "label": "BAAI/bge-small-zh-v1.5（本地 ONNX int8）",
+        "dim": 512
+      },
+      "metrics": {
+        "ndcg@5": 0.716,
+        "mrr": 0.9167,
+        "precision@3": 0.875,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 1.0234,
+        "avg_local_authenticity": 4.3875,
+        "avg_touristy": 2.025,
+        "avg_returned": 5.0,
+        "distinct_items": 35,
+        "empty_cases": [],
+        "case_count": 8
+      },
+      "per_case": [
+        {
+          "id": "R01",
+          "query": "香辣 微酸 不要太油 不要网红",
+          "city": "长沙",
+          "candidate_count": 12,
+          "returned": 5,
+          "ranked_ids": [
+            "HN009",
+            "HN016",
+            "HN027",
+            "HN005",
+            "HN015"
+          ],
+          "relevance_grades": [
+            1,
+            3,
+            2,
+            1,
+            3
+          ],
+          "ndcg@5": 0.6889,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8325,
+          "avg_local_authenticity": 4.6,
+          "avg_touristy": 1.6,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "R02",
+          "query": "香辣 下饭 快炒",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN005",
+            "HN026",
+            "HN010",
+            "HN011",
+            "HN016"
+          ],
+          "relevance_grades": [
+            0,
+            0,
+            2,
+            3,
+            0
+          ],
+          "ndcg@5": 0.2938,
+          "mrr": 0.3333,
+          "precision@3": 0.3333,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.865,
+          "avg_local_authenticity": 4.2,
+          "avg_touristy": 2.6,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "R03",
+          "query": "甜润 软糯 不太甜",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN006",
+            "HN022",
+            "HN016",
+            "HN027",
+            "HN015"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            0,
+            0,
+            0
+          ],
+          "ndcg@5": 0.8313,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8565,
+          "avg_local_authenticity": 4.6,
+          "avg_touristy": 1.6,
+          "elapsed_ms": 2.1
+        },
+        {
+          "id": "R04",
+          "query": "香辣 浓香 不要网红",
+          "city": "常德",
+          "candidate_count": 8,
+          "returned": 5,
+          "ranked_ids": [
+            "HN060",
+            "HN061",
+            "HN063",
+            "HN065",
+            "HN064"
+          ],
+          "relevance_grades": [
+            2,
+            2,
+            1,
+            3,
+            1
+          ],
+          "ndcg@5": 0.5722,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.4016,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 1.7
+        },
+        {
+          "id": "R05",
+          "query": "香辣 不要太油 本地人常去",
+          "city": "衡阳",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN044",
+            "HN042",
+            "HN040",
+            "HN041",
+            "HN045"
+          ],
+          "relevance_grades": [
+            1,
+            1,
+            3,
+            2,
+            3
+          ],
+          "ndcg@5": 0.6648,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0778,
+          "avg_local_authenticity": 4.2,
+          "avg_touristy": 2.2,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "R06",
+          "query": "酸辣 香辣 烟熏 本地人常去",
+          "city": "湘西州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN096",
+            "HN095",
+            "HN100",
+            "HN097",
+            "HN099"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            1,
+            1,
+            0
+          ],
+          "ndcg@5": 0.7153,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.8375,
+          "avg_local_authenticity": 4.2,
+          "avg_touristy": 2.6,
+          "elapsed_ms": 1.8
+        },
+        {
+          "id": "R07",
+          "query": "香辣 微酸 不要太油 本地人常去",
+          "city": "郴州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN079",
+            "HN075",
+            "HN080",
+            "HN077",
+            "HN076"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            3,
+            1,
+            1
+          ],
+          "ndcg@5": 0.9619,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9537,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "R08",
+          "query": "香辣 浓香 不要网红",
+          "city": "湘潭",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN038",
+            "HN035",
+            "HN039",
+            "HN036",
+            "HN037"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            2,
+            0,
+            0
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.3623,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 1.7
+        }
+      ]
+    },
+    {
+      "id": "no_value",
+      "label": "去性价比维度",
+      "detail": "去掉同品类价格比，保留语义/口味/本地真实度",
+      "mode": "full",
+      "embedder": {
+        "name": "bge-small-zh-v1.5",
+        "label": "BAAI/bge-small-zh-v1.5（本地 ONNX int8）",
+        "dim": 512
+      },
+      "metrics": {
+        "ndcg@5": 0.8832,
+        "mrr": 1.0,
+        "precision@3": 0.9583,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 1.0825,
+        "avg_local_authenticity": 4.275,
+        "avg_touristy": 2.375,
+        "avg_returned": 5.0,
+        "distinct_items": 39,
+        "empty_cases": [],
+        "case_count": 8
+      },
+      "per_case": [
+        {
+          "id": "R01",
+          "query": "香辣 微酸 不要太油 不要网红",
+          "city": "长沙",
+          "candidate_count": 12,
+          "returned": 5,
+          "ranked_ids": [
+            "HN016",
+            "HN007",
+            "HN027",
+            "HN015",
+            "HN014"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            2,
+            3,
+            0
+          ],
+          "ndcg@5": 0.9186,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.102,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.0,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "R02",
+          "query": "香辣 下饭 快炒",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN011",
+            "HN012",
+            "HN013",
+            "HN010",
+            "HN018"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            2,
+            2,
+            0
+          ],
+          "ndcg@5": 0.9245,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.1071,
+          "avg_local_authenticity": 3.6,
+          "avg_touristy": 4.0,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "R03",
+          "query": "甜润 软糯 不太甜",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN006",
+            "HN022",
+            "HN023",
+            "HN028",
+            "HN016"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            2,
+            1,
+            0
+          ],
+          "ndcg@5": 0.9718,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0432,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 2.2,
+          "elapsed_ms": 2.5
+        },
+        {
+          "id": "R04",
+          "query": "香辣 浓香 不要网红",
+          "city": "常德",
+          "candidate_count": 8,
+          "returned": 5,
+          "ranked_ids": [
+            "HN060",
+            "HN059",
+            "HN065",
+            "HN061",
+            "HN058"
+          ],
+          "relevance_grades": [
+            2,
+            2,
+            3,
+            2,
+            3
+          ],
+          "ndcg@5": 0.8063,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0963,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.4,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "R05",
+          "query": "香辣 不要太油 本地人常去",
+          "city": "衡阳",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN042",
+            "HN041",
+            "HN040",
+            "HN044",
+            "HN045"
+          ],
+          "relevance_grades": [
+            1,
+            2,
+            3,
+            1,
+            3
+          ],
+          "ndcg@5": 0.694,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0778,
+          "avg_local_authenticity": 4.2,
+          "avg_touristy": 2.2,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "R06",
+          "query": "酸辣 香辣 烟熏 本地人常去",
+          "city": "湘西州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN096",
+            "HN095",
+            "HN100",
+            "HN097",
+            "HN098"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            1,
+            1,
+            3
+          ],
+          "ndcg@5": 0.9124,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9175,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 2.6,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "R07",
+          "query": "香辣 微酸 不要太油 本地人常去",
+          "city": "郴州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN079",
+            "HN080",
+            "HN075",
+            "HN077",
+            "HN076"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9537,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "R08",
+          "query": "香辣 浓香 不要网红",
+          "city": "湘潭",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN039",
+            "HN038",
+            "HN037",
+            "HN035",
+            "HN036"
+          ],
+          "relevance_grades": [
+            2,
+            3,
+            0,
+            2,
+            0
+          ],
+          "ndcg@5": 0.8379,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.3623,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 1.7
+        }
+      ]
+    },
+    {
+      "id": "no_auth",
+      "label": "去本地真实度维度",
+      "detail": "去掉本地真实度/网红度软排序，保留语义/口味/性价比",
+      "mode": "full",
+      "embedder": {
+        "name": "bge-small-zh-v1.5",
+        "label": "BAAI/bge-small-zh-v1.5（本地 ONNX int8）",
+        "dim": 512
+      },
+      "metrics": {
+        "ndcg@5": 0.9076,
+        "mrr": 1.0,
+        "precision@3": 0.9583,
+        "hit@3": 1.0,
+        "strict_hold_rate": 1.0,
+        "avg_price_ratio": 1.0692,
+        "avg_local_authenticity": 4.275,
+        "avg_touristy": 2.35,
+        "avg_returned": 5.0,
+        "distinct_items": 39,
+        "empty_cases": [],
+        "case_count": 8
+      },
+      "per_case": [
+        {
+          "id": "R01",
+          "query": "香辣 微酸 不要太油 不要网红",
+          "city": "长沙",
+          "candidate_count": 12,
+          "returned": 5,
+          "ranked_ids": [
+            "HN016",
+            "HN027",
+            "HN007",
+            "HN015",
+            "HN009"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            2,
+            3,
+            1
+          ],
+          "ndcg@5": 0.9451,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9953,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 2.0
+        },
+        {
+          "id": "R02",
+          "query": "香辣 下饭 快炒",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN011",
+            "HN012",
+            "HN013",
+            "HN010",
+            "HN018"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            2,
+            2,
+            0
+          ],
+          "ndcg@5": 0.9245,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.1071,
+          "avg_local_authenticity": 3.6,
+          "avg_touristy": 4.0,
+          "elapsed_ms": 2.2
+        },
+        {
+          "id": "R03",
+          "query": "甜润 软糯 不太甜",
+          "city": "长沙",
+          "candidate_count": 28,
+          "returned": 5,
+          "ranked_ids": [
+            "HN006",
+            "HN022",
+            "HN023",
+            "HN028",
+            "HN016"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            2,
+            1,
+            0
+          ],
+          "ndcg@5": 0.9718,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0432,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 2.2,
+          "elapsed_ms": 2.1
+        },
+        {
+          "id": "R04",
+          "query": "香辣 浓香 不要网红",
+          "city": "常德",
+          "candidate_count": 8,
+          "returned": 5,
+          "ranked_ids": [
+            "HN060",
+            "HN065",
+            "HN059",
+            "HN058",
+            "HN061"
+          ],
+          "relevance_grades": [
+            2,
+            3,
+            2,
+            3,
+            2
+          ],
+          "ndcg@5": 0.8518,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0963,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 2.4,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "R05",
+          "query": "香辣 不要太油 本地人常去",
+          "city": "衡阳",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN042",
+            "HN041",
+            "HN040",
+            "HN044",
+            "HN045"
+          ],
+          "relevance_grades": [
+            1,
+            2,
+            3,
+            1,
+            3
+          ],
+          "ndcg@5": 0.694,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.0778,
+          "avg_local_authenticity": 4.2,
+          "avg_touristy": 2.2,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "R06",
+          "query": "酸辣 香辣 烟熏 本地人常去",
+          "city": "湘西州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN096",
+            "HN100",
+            "HN095",
+            "HN097",
+            "HN098"
+          ],
+          "relevance_grades": [
+            3,
+            1,
+            2,
+            1,
+            3
+          ],
+          "ndcg@5": 0.8934,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9175,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 2.6,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "R07",
+          "query": "香辣 微酸 不要太油 本地人常去",
+          "city": "郴州",
+          "candidate_count": 6,
+          "returned": 5,
+          "ranked_ids": [
+            "HN079",
+            "HN080",
+            "HN075",
+            "HN076",
+            "HN077"
+          ],
+          "relevance_grades": [
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "ndcg@5": 1.0,
+          "mrr": 1.0,
+          "precision@3": 1.0,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 0.9537,
+          "avg_local_authenticity": 4.5,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 1.9
+        },
+        {
+          "id": "R08",
+          "query": "香辣 浓香 不要网红",
+          "city": "湘潭",
+          "candidate_count": 5,
+          "returned": 5,
+          "ranked_ids": [
+            "HN038",
+            "HN039",
+            "HN037",
+            "HN035",
+            "HN036"
+          ],
+          "relevance_grades": [
+            3,
+            2,
+            0,
+            2,
+            0
+          ],
+          "ndcg@5": 0.98,
+          "mrr": 1.0,
+          "precision@3": 0.6667,
+          "hit@3": 1.0,
+          "strict_hold": 1.0,
+          "relaxed": [],
+          "avg_price_ratio": 1.3623,
+          "avg_local_authenticity": 4.3,
+          "avg_touristy": 1.8,
+          "elapsed_ms": 1.7
+        }
+      ]
+    }
+  ],
+  "broad_leaderboard": [
+    {
+      "rank": 1,
+      "id": "no_auth",
+      "label": "去本地真实度维度",
+      "ndcg@5": 0.9076,
+      "mrr": 1.0,
+      "precision@3": 0.9583,
+      "hit@3": 1.0,
+      "avg_price_ratio": 1.0692,
+      "avg_local_authenticity": 4.275,
+      "distinct_items": 39
+    },
+    {
+      "rank": 2,
+      "id": "full",
+      "label": "完整模型",
+      "ndcg@5": 0.9058,
+      "mrr": 1.0,
+      "precision@3": 0.9583,
+      "hit@3": 1.0,
+      "avg_price_ratio": 1.0547,
+      "avg_local_authenticity": 4.3,
+      "distinct_items": 38
+    },
+    {
+      "rank": 3,
+      "id": "no_value",
+      "label": "去性价比维度",
+      "ndcg@5": 0.8832,
+      "mrr": 1.0,
+      "precision@3": 0.9583,
+      "hit@3": 1.0,
+      "avg_price_ratio": 1.0825,
+      "avg_local_authenticity": 4.275,
+      "distinct_items": 39
+    },
+    {
+      "rank": 4,
+      "id": "hash_full",
+      "label": "哈希向量替代",
+      "ndcg@5": 0.8619,
+      "mrr": 1.0,
+      "precision@3": 0.9167,
+      "hit@3": 1.0,
+      "avg_price_ratio": 1.0496,
+      "avg_local_authenticity": 4.3375,
+      "distinct_items": 37
+    },
+    {
+      "rank": 5,
+      "id": "keyword",
+      "label": "关键词基线",
+      "ndcg@5": 0.8325,
+      "mrr": 1.0,
+      "precision@3": 0.875,
+      "hit@3": 1.0,
+      "avg_price_ratio": 0.9997,
+      "avg_local_authenticity": 4.425,
+      "distinct_items": 34
+    },
+    {
+      "rank": 6,
+      "id": "no_taste",
+      "label": "去口味维度",
+      "ndcg@5": 0.7975,
+      "mrr": 0.8542,
+      "precision@3": 0.8333,
+      "hit@3": 1.0,
+      "avg_price_ratio": 1.003,
+      "avg_local_authenticity": 4.3,
+      "distinct_items": 37
+    },
+    {
+      "rank": 7,
+      "id": "no_semantic",
+      "label": "去语义维度",
+      "ndcg@5": 0.716,
+      "mrr": 0.9167,
+      "precision@3": 0.875,
+      "hit@3": 1.0,
+      "avg_price_ratio": 1.0234,
+      "avg_local_authenticity": 4.3875,
+      "distinct_items": 35
+    }
+  ],
+  "notes": [
+    "BGE 嵌入为本地 ONNX int8 模型（约 24MB），无需联网/GPU；缺失模型时运行时会回退哈希向量。",
+    "哈希向量对照用于回答“是否必须用开源语义模型”，同时保留本地部署要求。",
+    "消融实验去掉某一维后权重自动归一化，因此每次只改变一个设计因素。",
+    "指标是课程代理评估，结论应结合小样本、自标注、候选池规模一起阅读。",
+    "评测耗时与结论仅代表当前数据集与查询集合，不应外推到真实点评平台。"
+  ],
+  "elapsed_seconds": 1.17
+}

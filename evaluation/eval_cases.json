@@ -1,0 +1,146 @@
+[
+  {
+    "id": "E01",
+    "intent": "长沙早餐一人食，香辣米粉、控油、25 元内、避开网红店",
+    "query": "一个人 早餐 米粉 香辣 不要太油 25元以内 不要网红",
+    "city": "长沙",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN016": 3, "HN015": 3, "HN027": 2, "HN007": 1, "HN008": 1}
+  },
+  {
+    "id": "E02",
+    "intent": "湘潭家庭聚餐湘菜，人均 80 元内，本地人常去",
+    "query": "湘菜 家庭聚餐 人均80元 本地人常去",
+    "city": "湘潭",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN038": 3, "HN034": 2}
+  },
+  {
+    "id": "E03",
+    "intent": "衡阳鱼粉早餐，一人食，20 元内",
+    "query": "鱼粉 早餐 一个人 20元以内",
+    "city": "衡阳",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN040": 3, "HN041": 2, "HN045": 1}
+  },
+  {
+    "id": "E04",
+    "intent": "常德牛肉粉早餐，25 元内，社区老店优先",
+    "query": "牛肉粉 早餐 25元以内",
+    "city": "常德",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN065": 3, "HN058": 2, "HN059": 1}
+  },
+  {
+    "id": "E05",
+    "intent": "湘西特产伴手礼，50 元内，避开网红",
+    "query": "特产 伴手礼 50元以内 不要网红",
+    "city": "湘西州",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN098": 3, "HN099": 2}
+  },
+  {
+    "id": "E06",
+    "intent": "湖南腊味特产，伴手礼，100 元内",
+    "query": "湖南 腊味 特产 伴手礼 100元以内",
+    "city": null,
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN098": 3, "HN048": 3, "HN088": 3}
+  },
+  {
+    "id": "E07",
+    "intent": "长沙小吃夜宵，朋友聚餐，60 元内，避开网红",
+    "query": "小吃 夜宵 朋友聚餐 60元以内 不要网红",
+    "city": "长沙",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN026": 3, "HN009": 2}
+  },
+  {
+    "id": "E08",
+    "intent": "郴州鱼粉早餐，20 元内",
+    "query": "鱼粉 早餐 20元以内",
+    "city": "郴州",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN075": 3, "HN080": 2}
+  },
+  {
+    "id": "E09",
+    "intent": "邵阳特产伴手礼，40 元内，避开网红",
+    "query": "特产 伴手礼 40元以内 不要网红",
+    "city": "邵阳",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN047": 3, "HN048": 3}
+  },
+  {
+    "id": "E10",
+    "intent": "永州血鸭，家庭聚餐，80 元内",
+    "query": "血鸭 家庭聚餐 80元以内",
+    "city": "永州",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN082": 3}
+  },
+  {
+    "id": "E11",
+    "intent": "张家界三下锅或腊肉，70 元内",
+    "query": "三下锅 腊肉 70元以内",
+    "city": "张家界",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN066": 3, "HN067": 2}
+  },
+  {
+    "id": "E12",
+    "intent": "怀化酸萝卜小吃，一人食，20 元内",
+    "query": "酸萝卜 小吃 一人食 20元以内",
+    "city": "怀化",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN089": 3}
+  },
+  {
+    "id": "E13",
+    "intent": "长沙下午茶糕点，伴手礼，50 元内",
+    "query": "下午茶 糕点 伴手礼 50元以内",
+    "city": "长沙",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN023": 3, "HN022": 2}
+  },
+  {
+    "id": "E14",
+    "intent": "株洲土菜家庭聚餐，50 元内",
+    "query": "土菜 家庭聚餐 50元以内",
+    "city": "株洲",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN033": 3, "HN030": 1}
+  },
+  {
+    "id": "E15",
+    "intent": "益阳麻辣烫夜宵，30 元内",
+    "query": "麻辣烫 夜宵 30元以内",
+    "city": "益阳",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN071": 3}
+  },
+  {
+    "id": "E16",
+    "intent": "岳阳烧烤夜宵，朋友聚餐，70 元内",
+    "query": "烧烤 夜宵 朋友聚餐 70元以内",
+    "city": "岳阳",
+    "strict": true,
+    "top_k": 5,
+    "relevance": {"HN052": 3}
+  }
+]

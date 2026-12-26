@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="湘味寻踪：基于开源大模型与向量嵌入的湖南家乡美食地图课程研究原型" />
+  <title>湘味寻踪 · 湖南家乡美食地图</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a63d2f'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36' font-family='STSong,serif' fill='%23fff7e8'%3E湘%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#" data-view-link="recommend" aria-label="湘味寻踪首页">
+      <span class="brand-seal" aria-hidden="true">湘</span>
+      <span class="brand-text">
+        <strong>湘味寻踪</strong>
+        <small>HUNAN FLAVOR ATLAS</small>
+      </span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <button type="button" class="nav-btn is-active" data-view="recommend">寻味推荐</button>
+      <button type="button" class="nav-btn" data-view="map">风味地图</button>
+      <button type="button" class="nav-btn" data-view="atlas">店铺图鉴</button>
+      <button type="button" class="nav-btn" data-view="ethics">人文 · 校验</button>
+      <button type="button" class="nav-btn" data-view="eval">评估 · 说明</button>
+    </nav>
+    <div class="header-status" id="header-status" title="本地服务状态">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="header-status-text">正在连接本地服务…</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================== 推荐 ============================== -->
+    <section id="view-recommend" class="view is-active" aria-labelledby="hero-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> 湖南 · 14 市州 · 100 条风味样本</div>
+          <h1 id="hero-title">沿着口味，<br />走回<span class="ink-accent">湖南</span>的街巷。</h1>
+          <p class="hero-lead">
+            输入你此刻想吃的味道与预算，系统用<b>本地向量嵌入</b>理解“香辣、酸爽、软糯、酥脆”，
+            再从 100 条湖南美食与特产中，按<b>口味匹配、语义相关、性价比、本地真实度</b>综合排序。
+          </p>
+          <div class="hero-notes">
+            <span>本地模型，不上传数据</span>
+            <span>每条推荐可解释</span>
+            <span>地址价格待人工核验</span>
+          </div>
+        </div>
+        <aside class="hero-card" aria-label="使用方法">
+          <div class="hero-card-head"><span>怎么用</span><span class="tiny">3 步</span></div>
+          <ol class="howto">
+            <li><b>说口味</b><span>“想嗦一碗微辣的衡阳鱼粉，人均 30”</span></li>
+            <li><b>看分数</b><span>口味 / 语义 / 性价比 / 本地度 四项拆解</span></li>
+            <li><b>排路线</b><span>加入想去的店，生成编号路线与人文小记</span></li>
+          </ol>
+          <button type="button" class="btn btn-primary btn-block" id="hero-start-btn">开始寻味 <span aria-hidden="true">→</span></button>
+        </aside>
+      </div>
+
+      <div class="workspace recommend-workspace">
+        <div class="workspace-main">
+          <section class="panel search-panel" aria-labelledby="search-title">
+            <div class="panel-head">
+              <div>
+                <div class="step-label">STEP 01 — 描述你的口味</div>
+                <h2 id="search-title">今天想吃什么？</h2>
+              </div>
+              <span class="mode-pill" id="embed-pill">向量模型加载中</span>
+            </div>
+
+            <label class="sr-only" for="query-input">口味与需求描述</label>
+            <textarea id="query-input" rows="3" maxlength="600" placeholder="例如：想找长沙本地人常去的香辣湘菜，不要太油，人均不超过 60，适合带爸妈去。"></textarea>
+            <div class="char-counter"><span id="query-count">0</span>/600</div>
+
+            <div class="sample-queries" id="sample-queries" aria-label="示例问题">
+              <span class="sample-label">试试：</span>
+              <button type="button" class="chip chip-ghost" data-query="想嗦一碗微辣的衡阳鱼粉，人均不超过30元，早餐去">微辣衡阳鱼粉</button>
+              <button type="button" class="chip chip-ghost" data-query="不吃辣，想找长沙清淡鲜香的湘菜，适合带爸妈，人均80左右">不吃辣 · 带爸妈</button>
+              <button type="button" class="chip chip-ghost" data-query="酸辣开胃、有发酵酸的湘西土菜，避开网红店，预算60">酸辣湘西土菜</button>
+              <button type="button" class="chip chip-ghost" data-query="一人食夜宵，香辣酥脆，预算25块钱，不要重油">一人食夜宵</button>
+            </div>
+
+            <div class="filter-grid">
+              <div class="field">
+                <label for="city-select">城市</label>
+                <select id="city-select"><option value="">湖南全部市州</option></select>
+              </div>
+              <div class="field">
+                <label for="budget-input">人均预算 <span class="hint">（元）</span></label>
+                <div class="input-suffix">
+                  <input id="budget-input" type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="不限" />
+                  <span>元/人</span>
+                </div>
+              </div>
+              <div class="field field-range">
+                <label for="spicy-range">辣度上限 <span class="hint">（0 不吃辣 · 5 不限）</span></label>
+                <div class="range-line">
+                  <input id="spicy-range" type="range" min="0" max="5" step="1" value="5" />
+                  <output id="spicy-value" for="spicy-range">不限</output>
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-row">
+              <div class="chips-group">
+                <span class="chips-label">品类 <small>可多选</small></span>
+                <div class="chips" id="category-chips"></div>
+              </div>
+              <div class="chips-group">
+                <span class="chips-label">场景 <small>可多选</small></span>
+                <div class="chips" id="scene-chips"></div>
+              </div>
+            </div>
+
+            <details class="advanced">
+              <summary>高级设置：调整四项权重</summary>
+              <p class="advanced-note">权重会自动归一化。口味向量由“文字规则 + 八维风味标签”构成，避免把“不吃辣”这类否定词误判为想吃辣。</p>
+              <div class="weight-grid">
+                <label class="weight-item">
+                  <span>口味匹配 <output data-weight-out="taste">35%</output></span>
+                  <input type="range" min="0" max="100" step="5" value="35" data-weight="taste" />
+                </label>
+                <label class="weight-item">
+                  <span>语义相关 <output data-weight-out="semantic">35%</output></span>
+                  <input type="range" min="0" max="100" step="5" value="35" data-weight="semantic" />
+                </label>
+                <label class="weight-item">
+                  <span>性价比 <output data-weight-out="value">20%</output></span>
+                  <input type="range" min="0" max="100" step="5" value="20" data-weight="value" />
+                </label>
+                <label class="weight-item">
+                  <span>本地真实度 <output data-weight-out="authenticity">10%</output></span>
+                  <input type="range" min="0" max="100" step="5" value="10" data-weight="authenticity" />
+                </label>
+              </div>
+            </details>
+
+            <div class="filter-toggles">
+              <label class="check"><input type="checkbox" id="avoid-touristy" /> 避开网红化点位 <span class="hint">（本地度同口径过滤）</span></label>
+              <label class="check"><input type="checkbox" id="diversity-toggle" /> 结果去重 <span class="hint">（MMR，适合想多看不同类型时）</span></label>
+            </div>
+
+            <div class="search-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-recommend">开始匹配 <span aria-hidden="true">→</span></button>
+              <button type="button" class="btn btn-ghost" id="btn-reset">重置条件</button>
+              <span class="search-hint">按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 也可提交</span>
+            </div>
+          </section>
+
+          <section class="profile-panel panel" id="profile-panel" hidden aria-live="polite">
+            <div class="panel-head compact">
+              <div>
+                <div class="step-label">你的口味画像</div>
+                <h3>系统听到的偏好</h3>
+              </div>
+              <span class="tiny" id="profile-source"></span>
+            </div>
+            <div id="profile-content" class="profile-content"></div>
+          </section>
+
+          <section class="results-section" aria-labelledby="results-heading">
+            <div class="section-head">
+              <div>
+                <div class="step-label">STEP 02 — 匹配结果</div>
+                <h2 id="results-heading">为你筛出的湖南味道</h2>
+              </div>
+              <div class="result-summary" id="result-summary">还没有开始匹配。可以先从上面的示例问题试起。</div>
+            </div>
+
+            <div id="results-loading" class="results-loading" hidden>
+              <span class="spinner" aria-hidden="true"></span> 正在计算向量相似度…
+            </div>
+            <div id="results-grid" class="food-grid" aria-live="polite"></div>
+            <div id="results-empty" class="empty-state" hidden>
+              <div class="empty-mark">味</div>
+              <h3>这次条件比较苛刻，没有找到匹配项</h3>
+              <p>可以放宽预算、辣度上限，或取消部分品类/场景筛选后再试。系统不会偷偷放宽你明确设置的预算与辣度上限。</p>
+              <button type="button" class="btn btn-ghost" id="btn-relax-hint">看看当前条件</button>
+            </div>
+          </section>
+        </div>
+
+        <aside class="workspace-side" aria-label="路线与地图预览">
+          <section class="panel map-preview-panel">
+            <div class="panel-head compact">
+              <div>
+                <div class="step-label">行记地图</div>
+                <h3>点位与路线预览</h3>
+              </div>
+              <button type="button" class="btn btn-small btn-ghost" id="btn-open-map">展开地图 ↗</button>
+            </div>
+            <div id="preview-map" class="map-canvas map-small" role="img" aria-label="推荐点位与路线预览地图"></div>
+            <div class="map-caption" id="preview-map-caption">推荐结果会自动标在图上；加入路线后显示编号与连线。</div>
+          </section>
+
+          <section class="panel selection-panel">
+            <div class="panel-head compact">
+              <div>
+                <div class="step-label">我的行记</div>
+                <h3>已选点位 <span class="count-badge" id="selected-count">0</span></h3>
+              </div>
+              <button type="button" class="text-btn" id="btn-clear-selection">清空</button>
+            </div>
+            <div id="selected-list" class="selected-list"></div>
+            <div id="route-summary" class="route-summary" hidden></div>
+            <div class="selection-actions">
+              <button type="button" class="btn btn-dark btn-block" id="btn-build-route">生成路线</button>
+              <p class="tiny center">路线为直线距离估算，仅用于课程演示，不作为导航依据。</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================== 地图 ============================== -->
+    <section id="view-map" class="view" aria-labelledby="map-title">
+      <div class="page-head">
+        <div>
+          <div class="step-label">STEP 03 — 风味地图</div>
+          <h1 id="map-title">把湖南的味道，放回她的山河里。</h1>
+          <p class="page-lead">底图为湖南 14 个市州示意边界；点位为城区/街区示意坐标，路线为直线距离 × 1.25 的道路估算，不是导航路径。可缩放、拖动，点击点位查看信息。</p>
+        </div>
+        <div class="page-head-actions">
+          <button type="button" class="btn btn-ghost" id="btn-map-reset">重置视角</button>
+          <button type="button" class="btn btn-dark" id="btn-map-intro">为当前路线写人文小记</button>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <aside class="panel map-side">
+          <div class="panel-head compact">
+            <div>
+              <div class="step-label">图层</div>
+              <h3>显示什么</h3>
+            </div>
+          </div>
+          <div class="segmented" id="map-mode" role="group" aria-label="地图图层">
+            <button type="button" data-map-mode="route" class="is-active">当前路线</button>
+            <button type="button" data-map-mode="recommend">推荐结果</button>
+            <button type="button" data-map-mode="all">全部点位</button>
+          </div>
+          <label class="check map-check"><input type="checkbox" id="map-show-all" checked /> 显示全部点位作为底图</label>
+
+          <div class="side-section">
+            <div class="side-title">预设人文路线</div>
+            <div id="preset-routes" class="preset-list"></div>
+          </div>
+
+          <div class="side-section">
+            <div class="side-title">地图图例</div>
+            <ul class="legend" id="map-legend">
+              <li><i class="dot dot-route"></i> 路线点位（按游览顺序编号）</li>
+              <li><i class="dot dot-rec"></i> 推荐点位</li>
+              <li><i class="dot dot-all"></i> 全部 100 条样本</li>
+              <li><i class="line-sample"></i> 估算游览路线</li>
+            </ul>
+          </div>
+          <p class="side-note">底图：课程自绘湖南市州示意 GeoJSON（非测绘数据）。坐标来自数据集的城区示意坐标，不具备门牌级导航精度。</p>
+        </aside>
+
+        <div class="map-main">
+          <div class="map-toolbar">
+            <div class="map-route-title" id="map-route-title">尚未选择路线</div>
+            <div class="map-metrics" id="map-route-metrics"></div>
+          </div>
+          <div id="map-main" class="map-canvas map-large" role="img" aria-label="湖南美食与路线地图"></div>
+          <div class="map-empty" id="map-empty" hidden>当前没有可显示的点位。请先在“寻味推荐”里加入店铺，或选择一条预设路线。</div>
+        </div>
+
+        <aside class="panel map-detail-panel">
+          <div class="panel-head compact">
+            <div>
+              <div class="step-label">行程单</div>
+              <h3>路线与点位</h3>
+            </div>
+          </div>
+          <div id="map-route-panel" class="map-route-panel"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================== 图鉴 ============================== -->
+    <section id="view-atlas" class="view" aria-labelledby="atlas-title">
+      <div class="page-head">
+        <div>
+          <div class="step-label">DATASET — 100 条风味样本</div>
+          <h1 id="atlas-title">店铺与特产图鉴</h1>
+          <p class="page-lead">78 家特色美食门店 + 22 项特产/非遗工坊。所有地址、价格均为课程样例，状态默认为“待人工核验”；请以核验台记录和现场信息为准。</p>
+        </div>
+        <div class="page-head-actions">
+          <a class="btn btn-ghost" href="/api/export/foods.csv" download>下载 CSV</a>
+          <a class="btn btn-ghost" href="/api/export/foods.jsonl" download>下载 JSONL</a>
+        </div>
+      </div>
+
+      <section class="panel atlas-toolbar">
+        <div class="field field-search">
+          <label for="atlas-search">搜索</label>
+          <input id="atlas-search" type="search" placeholder="店名、招牌菜、风土背景…" maxlength="60" />
+        </div>
+        <div class="field">
+          <label for="atlas-city">城市</label>
+          <select id="atlas-city"><option value="">全部</option></select>
+        </div>
+        <div class="field">
+          <label for="atlas-category">品类</label>
+          <select id="atlas-category"><option value="">全部</option></select>
+        </div>
+        <div class="field">
+          <label for="atlas-kind">类型</label>
+          <select id="atlas-kind">
+            <option value="">全部</option>
+            <option value="特色美食门店">特色美食门店</option>
+            <option value="特产/非遗工坊">特产/非遗工坊</option>
+          </select>
+        </div>
+        <div class="field field-check">
+          <label class="check"><input type="checkbox" id="atlas-verified" /> 仅看已人工核验</label>
+        </div>
+        <button type="button" class="btn btn-ghost btn-small" id="btn-atlas-reset">清空筛选</button>
+      </section>
+
+      <div class="atlas-meta"><span id="atlas-count">加载中…</span><span class="tiny">「待人工核验」不是否定信息，而是诚实标注：我们没把未核实的地址与价格伪装成事实。</span></div>
+      <div id="atlas-grid" class="food-grid atlas-grid"></div>
+      <div id="atlas-empty" class="empty-state" hidden>
+        <div class="empty-mark">空</div>
+        <h3>没有找到符合条件的记录</h3>
+        <p>换一个关键词，或清空筛选条件再试。</p>
+      </div>
+      <div class="atlas-more"><button type="button" class="btn btn-ghost" id="atlas-load-more" hidden>加载更多</button></div>
+    </section>
+
+    <!-- ============================== 人文与校验 ============================== -->
+    <section id="view-ethics" class="view" aria-labelledby="ethics-title">
+      <div class="page-head">
+        <div>
+          <div class="step-label">CULTURE & GUARDRAIL</div>
+          <h1 id="ethics-title">让风土被看见，也让人工核验守住底线。</h1>
+          <p class="page-lead">人文小记优先使用本地开源大模型；所有模型输出必须经过“数字—价格—地址—历史—绝对化—评分/营业时间—隐私”七类规则校验。校验不通过就回退到只复述数据字段的证据模板，而不是把错误内容端给用户。</p>
+        </div>
+      </div>
+
+      <div class="ethics-layout">
+        <div class="ethics-main">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="step-label">STEP 04 — 生成人文小记</div>
+                <h2>为已选点位写一段可核验的风土介绍</h2>
+              </div>
+              <span class="tiny" id="intro-mode-hint">使用本地 LLM；不可用时自动回退证据模板</span>
+            </div>
+            <div class="selected-inline" id="intro-selected-list"></div>
+            <div class="inline-actions">
+              <button type="button" class="btn btn-dark" id="btn-generate-intro">生成人文小记</button>
+              <button type="button" class="btn btn-ghost" id="btn-intro-use-rec">使用推荐前 3 家</button>
+              <button type="button" class="btn btn-ghost" id="btn-intro-template">只用证据模板</button>
+            </div>
+            <div id="intro-result" class="intro-result" hidden></div>
+          </section>
+
+          <section class="panel audit-panel">
+            <div class="panel-head">
+              <div>
+                <div class="step-label">幻觉校验台</div>
+                <h2>粘贴一段文字，检查它是否“有据可查”</h2>
+              </div>
+              <div class="segmented segmented-small" id="audit-scope" role="group" aria-label="审计范围">
+                <button type="button" data-audit-scope="selected" class="is-active">对照已选点位</button>
+                <button type="button" data-audit-scope="all">对照全部数据</button>
+              </div>
+            </div>
+            <p class="panel-note">校验器不会判断“好不好吃”，只检查可被数据或文本追认的事实性断言。下面这段样例故意写错，点一下就能看到如何拦截。</p>
+            <div class="sample-queries" id="audit-samples">
+              <span class="sample-label">样例：</span>
+              <button type="button" class="chip chip-ghost" data-audit-sample="hallucinated">含错误的推荐文案</button>
+              <button type="button" class="chip chip-ghost" data-audit-sample="grounded">只复述事实的文案</button>
+              <button type="button" class="chip chip-ghost" data-audit-sample="pii">带疑似隐私信息</button>
+            </div>
+            <label class="sr-only" for="audit-text">待校验文本</label>
+            <textarea id="audit-text" rows="6" maxlength="8000" placeholder="粘贴一段美食推荐、游记或模型生成文案…"></textarea>
+            <div class="inline-actions">
+              <button type="button" class="btn btn-primary" id="btn-audit">运行校验</button>
+              <span class="tiny">规则校验是“下界”：通过不代表绝对真实，只说明未发现可定位的事实冲突。</span>
+            </div>
+            <div id="audit-result" class="audit-result" hidden></div>
+          </section>
+        </div>
+
+        <aside class="ethics-side">
+          <section class="panel principle-card">
+            <div class="step-label">三条底线</div>
+            <h3>为什么不能只靠大模型“自由发挥”</h3>
+            <ul class="principle-list">
+              <li><b>01 · 事实可追溯</b><span>模型没有见过的价格、年份、地址，不能出现在最终文案里；出现即拦截。</span></li>
+              <li><b>02 · 地址价格人工核验</b><span>提供核验台逐条勾选与留痕，核验人、依据、时间写入 JSONL 日志。</span></li>
+              <li><b>03 · 反网红化</b><span>排序中保留本地真实度与网红化程度的张力；不用流量热度替代“是否本地日常”。</span></li>
+            </ul>
+          </section>
+          <section class="panel pipeline-card">
+            <div class="step-label">人文生成链</div>
+            <h3>模型被允许做的事</h3>
+            <ol class="pipeline">
+              <li><span>输入</span><b>只给选定店铺的结构化事实</b></li>
+              <li><span>生成</span><b>本地 Qwen / DeepSeek 等开源模型</b></li>
+              <li><span>校验</span><b>逐店 + 整体规则审计</b></li>
+              <li><span>放行</span><b>通过则展示，否则回退证据模板</b></li>
+              <li><span>留痕</span><b>风险分、命中项、回退原因</b></li>
+            </ol>
+            <p class="side-note">未安装 Ollama 也不影响使用：系统会自动使用证据模板，模板本身同样通过校验器。</p>
+          </section>
+          <section class="panel score-card">
+            <div class="step-label">检查项</div>
+            <h3>七类可定位风险</h3>
+            <div class="tag-cloud">
+              <span>无依据数字</span><span>价格不符</span><span>地址不符</span><span>历史/年代无据</span>
+              <span>绝对化表述</span><span>评分/销量/时长无据</span><span>电话/隐私</span>
+            </div>
+            <p class="tiny">另有：引号内未知实体、价格单位不符等低风险提示。</p>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================== 评估 ============================== -->
+    <section id="view-eval" class="view" aria-labelledby="eval-title">
+      <div class="page-head">
+        <div>
+          <div class="step-label">EVALUATION & REPRODUCIBILITY</div>
+          <h1 id="eval-title">评估、对照实验与诚实边界</h1>
+          <p class="page-lead">这一页把“看起来像真的”与“可以被检验”分开：推荐用规则相关性 + 人工相关性标注做对照，人文介绍用逐句事实审计做压力测试，同时明确哪些结论目前还不能下。</p>
+        </div>
+        <div class="page-head-actions">
+          <a class="btn btn-ghost" href="/api/export/report.md" download>下载实验报告</a>
+          <a class="btn btn-ghost" href="/api/export/references.md" download>下载参考文献</a>
+        </div>
+      </div>
+
+      <div class="eval-grid">
+        <section class="panel" id="eval-overview">
+          <div class="step-label">系统运行状态</div>
+          <h3>当前后端</h3>
+          <div class="skeleton-text">正在读取 /api/health…</div>
+        </section>
+        <section class="panel" id="eval-metrics">
+          <div class="step-label">推荐评估</div>
+          <h3>检索与排序对照</h3>
+          <div class="skeleton-text">正在读取 /api/evaluation/summary…</div>
+        </section>
+        <section class="panel" id="eval-hallucination">
+          <div class="step-label">幻觉审计</div>
+          <h3>错误样例与拦截</h3>
+          <div class="skeleton-text">正在读取审计样本…</div>
+        </section>
+        <section class="panel" id="eval-method">
+          <div class="step-label">实验方法</div>
+          <h3>我们比较了什么</h3>
+          <div class="skeleton-text">加载中…</div>
+        </section>
+      </div>
+
+      <section class="panel" id="eval-tables">
+        <div class="step-label">详细表格</div>
+        <h3>指标、局限与人工核验进度</h3>
+        <div class="skeleton-text">加载评估结果中…</div>
+      </section>
+
+      <section class="panel references-panel" id="eval-references">
+        <div class="step-label">REFERENCES</div>
+        <h3>参考文献与数据说明</h3>
+        <ol class="references" id="references-list"></ol>
+        <p class="tiny">详细引用、数据来源与使用限制见 <code>docs/references.md</code> 与 <code>README.md</code>。</p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand"><span class="brand-seal small">湘</span><b>湘味寻踪</b> · 湖南家乡美食地图课程研究原型</div>
+    <div class="footer-links">
+      <a href="/docs" target="_blank" rel="noreferrer">API 文档</a>
+      <a href="/api/health" target="_blank" rel="noreferrer">健康检查</a>
+      <a href="#view-eval" data-view-link="eval">评估说明</a>
+    </div>
+    <p class="disclaimer">数据仅用于课程研究，不用于商业推荐；源数据为课程样例，地址、价格、坐标均需人工核验。请勿将本页面内容作为出行或消费决策的唯一依据。</p>
+  </footer>
+
+  <div id="food-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modal-close" aria-label="关闭详情">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-root" id="toast-root" aria-live="polite"></div>
+  <noscript><div class="noscript">本页面需要启用 JavaScript 才能运行向量匹配与地图可视化。</div></noscript>
+
+  <script src="/vendor/echarts.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

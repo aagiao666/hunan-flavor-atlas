@@ -1,0 +1,51 @@
+MIT License
+
+Copyright (c) 2026 Hunan Flavor Atlas course project contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+====================================================================
+Data, illustrations, reports and documentation
+====================================================================
+
+The dataset under data/ (including hunan_foods.jsonl / .csv / .min.json),
+the SVG illustrations under web/assets/foods/, the reports under reports/,
+the documentation under docs/ and the submission copies are provided for
+non-commercial course research and teaching only, under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License
+(CC BY-NC-SA 4.0): https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+You must give appropriate credit, provide a link to the license, indicate if
+changes were made, and distribute your contributions under the same license.
+You may not use the material for commercial purposes.
+
+Additional caveats:
+- The 100 food records are course-sample notes compiled from public sources
+  and local food knowledge. They are NOT a live scrape of Dianping/Meituan,
+  NOT verified by platform APIs, and at the time of delivery NOT yet
+  human-verified. Addresses, prices, opening status and flavors must be
+  re-checked on site or through official channels before any real trip.
+- Public platforms and their content remain subject to their own terms of
+  service. Do not re-publish platform reviews, photos, prices or ratings in
+  bulk without permission. This repository deliberately stores only short
+  paraphrased factual notes and original illustrations.
+- The local-realness / touristy scores are editorial judgments, not official
+  merchant ratings, and must not be presented as objective platform data.
+- The BGE model and ECharts retain their original upstream licenses; see
+  docs/references.md and the files under models/ and web/vendor/.

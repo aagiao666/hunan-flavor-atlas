@@ -1,0 +1,1 @@
+{"id": "HN001", "name": "火宫殿（坡子街总店）", "address_checked": true, "price_checked": true, "flavor_checked": true, "verifier": "示例核验人（请勿使用）", "notes": "本文件只是核验日志格式示例，不是真实核验。请勿复制到 verification_log.jsonl；正式记录必须由真实核验人填写真实依据。", "evidence": "示例占位：地图 / 电话 / 到店核验依据（请替换）", "checked_at": "1970-01-01T00:00:00+00:00", "source": "example_only"}

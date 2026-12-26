@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-26T04:33:39.209431+00:00",
+  "description": "规则层幻觉压力测试（人工构造样例，非真实大模型输出）",
+  "case_source": "evaluation/hallucination_audit_cases.json",
+  "method": "core/hallucination.py::audit_text，以所引记录为唯一证据；规则为集合级比对",
+  "cases": 30,
+  "metrics": {
+    "case_count": 30,
+    "clean_cases": 8,
+    "clean_false_positives": 0,
+    "clean_pass_rate": 1.0,
+    "adversarial_cases": 20,
+    "adversarial_detected": 20,
+    "adversarial_case_detection_rate": 1.0,
+    "expected_check_total": 35,
+    "expected_check_hit": 35,
+    "expected_check_recall": 1.0,
+    "all_expected_checks_matched_cases": 20,
+    "all_expected_checks_matched_rate": 1.0,
+    "unexpected_extra_flag_types": {},
+    "limitation_cases": 2,
+    "limitation_flagged": 2,
+    "risk_level_distribution": {
+      "无": 8,
+      "中": 2,
+      "高": 19,
+      "低": 1
+    },
+    "flags_by_check": {
+      "非绝对化": 2,
+      "数字可溯源": 15,
+      "价格一致": 2,
+      "价格单位": 1,
+      "地址一致": 4,
+      "历史可溯源": 3,
+      "评分销量": 3,
+      "营业时间": 2,
+      "隐私脱敏": 3,
+      "引号别名": 2
+    },
+    "check_recall": {
+      "价格一致": {
+        "hit": 2,
+        "expected": 2,
+        "recall": 1.0
+      },
+      "价格单位": {
+        "hit": 1,
+        "expected": 1,
+        "recall": 1.0
+      },
+      "历史可溯源": {
+        "hit": 3,
+        "expected": 3,
+        "recall": 1.0
+      },
+      "地址一致": {
+        "hit": 4,
+        "expected": 4,
+        "recall": 1.0
+      },
+      "引号别名": {
+        "hit": 2,
+        "expected": 2,
+        "recall": 1.0
+      },
+      "数字可溯源": {
+        "hit": 14,
+        "expected": 14,
+        "recall": 1.0
+      },
+      "营业时间": {
+        "hit": 2,
+        "expected": 2,
+        "recall": 1.0
+      },
+      "评分销量": {
+        "hit": 3,
+        "expected": 3,
+        "recall": 1.0
+      },
+      "隐私脱敏": {
+        "hit": 3,
+        "expected": 3,
+        "recall": 1.0
+      },
+      "非绝对化": {
+        "hit": 1,
+        "expected": 1,
+        "recall": 1.0
+      }
+    }
+  },
+  "disclaimer": "该结果衡量的是规则校验器对人工构造的典型幻觉/有据文本的识别能力；clean 为有据样例，limitation 为词表在否定/比较语境下的已知误报，不纳入假阳性主指标。真实大模型输出的抽样审核需在 Ollama 可用时另行执行。",
+  "known_limitations": [
+    "词表在否定/比较语境下会误报（见 limitation 样例）；",
+    "数字与短语是集合级比对，不能自动验证句内归属，例如把 A 店价格安在 B 店名下可能因价格存在于集合中而漏检；",
+    "自然语言同义改写、隐含信息、外部常识（如行政区划、平台评分）无法完全覆盖；",
+    "本结果不是大模型生成分布的无偏样本。"
+  ]
+}
